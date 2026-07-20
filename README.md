@@ -1,7 +1,7 @@
 # BALL x PIT Evolution Tracker
 
 An unofficial, single-page tracker for every ball, passive, and evolution in
-**BALL x PIT** — with check-off progress that saves in your browser, and a
+**BALL x PIT**, with check-off progress that saves in your browser, and a
 Matchmaker team builder that recommends character pairings.
 
 **Live site:** https://cryphixi.github.io/ballxpit-tracker/
@@ -35,7 +35,7 @@ Filenames are slugified item names (`Frozen Flame` → `frozen-flame.png`); see
 `sprite-manifest.txt` for the full list. Any missing file automatically falls
 back to a generated placeholder, so new entries render fine before art exists.
 
-Corrections and additions are welcome — open an issue or PR.
+Corrections and additions are welcome, open an issue or PR.
 
 ## Credits & disclaimer
 
