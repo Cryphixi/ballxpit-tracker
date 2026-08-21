@@ -6,7 +6,7 @@
 <title>BALL x PIT Evolution Tracker</title>
 <meta name="description" content="Fan-made BALL x PIT evolution tracker: every ball, passive, and evolution recipe with check-off progress tracking, plus a Matchmaker team builder with pairing recommendations.">
 <meta property="og:title" content="BALL x PIT Evolution Tracker">
-<meta property="og:description" content="Every ball, passive, and evolution recipe — checkable, searchable, with a Matchmaker team builder. Current through the Shadow Update.">
+<meta property="og:description" content="Every ball, passive, and evolution recipe — checkable, searchable, with a Matchmaker team builder. Current through the Naturalist Update.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -285,15 +285,15 @@ footer{
 <header>
   <div class="hdr-top">
     <h1>BALL x PIT Evolution Tracker</h1>
-    <span class="badge">Current through Shadow Update (Apr 27, 2026)</span>
+    <span class="badge">Current through Naturalist Update (Aug 6, 2026)</span>
   </div>
   <div class="hdr-controls">
     <div class="progress-group">
-      <span class="progress-label">Evolutions: <b id="evo-count">0</b> / 59</span>
+      <span class="progress-label">Evolutions: <b id="evo-count">0</b> / 69</span>
       <div class="pbar"><span id="evo-bar"></span></div>
     </div>
     <div class="progress-group">
-      <span class="progress-label">Evolved Passives: <b id="pas-count">0</b> / 13</span>
+      <span class="progress-label">Evolved Passives: <b id="pas-count">0</b> / 17</span>
       <div class="pbar"><span id="pas-bar"></span></div>
     </div>
     <input id="search" type="search" placeholder="Search name, recipe, description…" aria-label="Search">
@@ -311,7 +311,7 @@ footer{
 <main>
   <section class="view active" id="view-base">
     <h2>Base Balls</h2>
-    <p class="section-note">The 20 base balls. Click a name for details, starting characters, and every evolution it feeds into.</p>
+    <p class="section-note">The 21 base balls. Click a name for details, starting characters, and every evolution it feeds into.</p>
     <div class="tbl-wrap"><table id="base-table" class="sticky-tbl">
       <thead><tr><th class="chk"></th><th class="name-col">Name</th><th>Description</th><th>Damage Type</th><th>Status Effects</th><th>Starting Character(s)</th><th>Unlock</th></tr></thead>
     </table></div>
@@ -380,15 +380,16 @@ footer{
 </main>
 
 <footer>
-  <p>Data from <a href="https://ballxpit.wiki.gg/wiki/Balls">ballxpit.wiki.gg</a>, current through the Shadow Update (April 27, 2026). Naturalist Update (July 2026) not yet included.</p>
+  <p>Data from <a href="https://ballxpit.wiki.gg/wiki/Balls">ballxpit.wiki.gg</a>, current through the Naturalist Update (August 6, 2026), BALL x PIT's final free content update.</p>
   <p>Sources: <a href="https://ballxpit.wiki.gg/wiki/Balls">Balls</a> · <a href="https://ballxpit.wiki.gg/wiki/Passives">Passives</a> · <a href="https://ballxpit.wiki.gg/wiki/Characters">Characters</a>. Curated team combos credit: <a href="https://www.dexerto.com">dexerto.com</a>.</p>
   <p>BALL x PIT and all game art are the property of Kenny Sun and Devolver Digital. This is an unofficial fan project, not affiliated with or endorsed by the developer or publisher. Sprite assets will be removed on request.</p>
 </footer>
 
 <script>
 /* =====================================================================
-   GAME DATA — current through the Shadow Update (April 27, 2026)
-   Pulled from ballxpit.wiki.gg on 2026-07-14.
+   GAME DATA — current through the Naturalist Update (August 6, 2026)
+   Pulled from ballxpit.wiki.gg on 2026-07-14, updated with Naturalist Update
+   data on 2026-08-20.
    Recipes use a "slots" format: array of slots, each slot an array of
    acceptable balls (length > 1 means "or").
    ===================================================================== */
@@ -403,6 +404,7 @@ const GAME_DATA = {
     { name:"Dark", description:"Deals 3.0x damage but destroys itself after hitting an enemy. Has a 3 second cooldown before it can be shot again.", characters:["The Shade"], unlock:"Clear The BONExYARD", damageTypes:["Base"], statusEffects:[] },
     { name:"Earthquake", description:"Deals 5-13 damage to nearby units in a 3x3 tile square.", characters:["The Makeshift Sisyphus","The Tunneller"], unlock:"Unlocked by default", damageTypes:["Base","AOE"], statusEffects:[] },
     { name:"Egg Sac", description:"Explodes into 2-4 baby balls on hitting an enemy. Has a 3 second cooldown before it can be shot again.", characters:["The Flagellant"], unlock:"Unlocked by default", damageTypes:["Base"], statusEffects:["Baby Ball Spawn"] },
+    { name:"Flesh", description:"Speed increases by 25% per bounce.", characters:[], unlock:"Clear The GORYxGRASSLANDS", damageTypes:["Base"], statusEffects:[] },
     { name:"Freeze", description:"Has a 4% chance to freeze enemies for 5.0 seconds. Frozen enemies receive 25% more damage.", characters:["The Repentant"], unlock:"Unlocked by default", damageTypes:["Base"], statusEffects:["Freeze"] },
     { name:"Ghost", description:"Passes through enemies.", characters:["The Empty Nester"], unlock:"Unlocked by default", damageTypes:["Base"], statusEffects:[] },
     { name:"Iron", description:"Deals double damage but moves 40% slower.", characters:["The Shieldbearer","The Tactician"], unlock:"Unlocked by default", damageTypes:["Base"], statusEffects:[] },
@@ -418,6 +420,7 @@ const GAME_DATA = {
   ],
 
   evolvedBalls: [
+    { name:"Armageddon", slots:[["Inferno"],["Storm"]], description:"Creates a meteor shower upon hitting an enemy. The meteor shower lasts for 5 seconds and deals 30-50 damage per second to enemies within a 3 tile radius.", evolvesInto:[], tier:2, damageTypes:["Base","AOE"], statusEffects:[] },
     { name:"Assassin", slots:[["Iron"],["Ghost","Dark"]], description:"Passes through the front of enemies, but not the back. Backstabs deal 30% bonus damage.", evolvesInto:[{name:"Sniper",with:["Shotgun"]}], tier:1, damageTypes:["Base"], statusEffects:[] },
     { name:"Banished Flame", slots:[["Dark"],["Burn"]], description:"Add 1 stack of darkflame on hit for 2 seconds (max 6 stacks). Darkflame deals 1-30 damage per stack per second. When the darkflame goes out, it deals 1-100 to the enemy.", evolvesInto:[], tier:1, damageTypes:["Base"], statusEffects:["Darkflame"] },
     { name:"Banshee", slots:[["Phantom"],["Wraith"]], description:"Curses all enemies while on the field when launched. Cursed enemies are dealt 150-300 after being hit 6 times.", evolvesInto:[], tier:2, damageTypes:["Base"], statusEffects:["Curse"] },
@@ -427,34 +430,41 @@ const GAME_DATA = {
     { name:"Bomb", slots:[["Burn"],["Iron"]], description:"Explodes when hitting an enemy, dealing 150-300 damage to nearby enemies. Has a 3 second cooldown before it can be shot again.", evolvesInto:[{name:"Nuclear Bomb",with:["Poison"]},{name:"Time Bomb",with:["Time"]}], tier:1, damageTypes:["AOE"], statusEffects:[] },
     { name:"Brimstone", slots:[["Stone","Poison"],["Burn"]], description:"Applies 1 stack of burn and poison every second to all enemies within a 2 tile radius (max 4 stacks). Burn deals 1-4 damage per stack per second and poison deals 2-3 damage per stack per second.", evolvesInto:[], tier:1, damageTypes:["Base"], statusEffects:["Burn","Poison"] },
     { name:"Catapult", slots:[["Stone"],["Egg Sac"]], description:"Launches 3-5 stone baby balls every 1.5 seconds, which are destroyed after hitting anything.", evolvesInto:[], tier:1, damageTypes:["Base"], statusEffects:["Baby Ball Spawn"] },
+    { name:"Drill", slots:[["Earthquake"],["Iron"]], description:"Pierces enemies and deals 50% bonus damage until reaching the back of the field.", evolvesInto:[], tier:1, damageTypes:["Base"], statusEffects:[] },
+    { name:"Elemental", slots:[["Burn"],["Wind"],["Freeze"],["Earthquake"]], description:"Applies a random status effect (burn, slow, or freeze) to nearby enemies on hit.", evolvesInto:[], tier:1, damageTypes:["Base","AOE"], statusEffects:["Burn","Slow","Freeze"] },
     { name:"Erosion", slots:[["Time"],["Wind"]], description:"Passes through enemies. Deals 3% of enemy's current health as bonus damage on hit.", evolvesInto:[], tier:1, damageTypes:["Base"], statusEffects:[] },
     { name:"Fireworks", slots:[["Burn"],["Egg Sac"]], description:"Explodes into 3-6 fireworks. Fireworks target random enemies, dealing 20-30 damage and applying 1 stack of burn. Burnt units are dealt 7-11 damage per stack per second.", evolvesInto:[], tier:1, damageTypes:["Base"], statusEffects:["Firework Spawn","Burn"] },
     { name:"Flash", slots:[["Lightning"],["Light"]], description:"Damage all enemies on screen for 1-3 damage after hitting an enemy and blind them for 2 seconds.", evolvesInto:[], tier:1, damageTypes:["Base","AOE"], statusEffects:["Blind"] },
+    { name:"Flesh Mound", slots:[["Brood Mother"],["Flesh"]], description:"Emits a fleshy baby ball in a random direction every 1.0 seconds.", evolvesInto:[], tier:1, damageTypes:["Base"], statusEffects:["Fleshy Baby Ball Spawn"] },
     { name:"Flicker", slots:[["Light"],["Dark"]], description:"Deals 1-7 damage to every enemy on screen every 1.4 seconds.", evolvesInto:[], tier:1, damageTypes:["Base","AOE"], statusEffects:[] },
     { name:"Freeze Ray", slots:[["Freeze"],["Laser (Horizontal)","Laser (Vertical)"]], description:"Emits a freeze ray when hitting an enemy, dealing 20-50 to all enemies in its path, with a 10% chance of freezing them for 10.0 seconds.", evolvesInto:[], tier:1, damageTypes:["Base","AOE"], statusEffects:["Freeze"] },
     { name:"Frozen Flame", slots:[["Burn"],["Freeze"]], description:"Add 1 stack of frostburn on hit for 20 seconds (max 4 stacks). Frostburnt units are dealt 8-12 damage per stack per second and receive 25% more damage from other sources.", evolvesInto:[], tier:1, damageTypes:["Base"], statusEffects:["Frostburn"] },
     { name:"Glacier", slots:[["Freeze"],["Earthquake","Stone"]], description:"Releases glacial spikes over time that deal 15-30 to enemies that touch them and freeze them for 2.0 seconds. This ball and its glacial spikes also deal 6-12 damage to nearby units.", evolvesInto:[], tier:1, damageTypes:["Base"], statusEffects:["Freeze"] },
     { name:"Heart Swallower", slots:[["Bleed"],["Ghost"]], description:"Saps enemies on hit, with a 40% chance of stealing 1 health and reducing their attack damage by 20%. Lifesteal chance only applies once per enemy.", evolvesInto:[{name:"Reaper",with:["Soul Sucker"]}], tier:1, damageTypes:["Base"], statusEffects:["Lifesteal","Attack Down"] },
-    { name:"Hemorrhage", slots:[["Bleed"],["Iron"]], description:"Inflicts 3 stacks of bleed. When hitting an enemy with 12 stacks of bleed or more, consumes all stacks of bleed to deal 20% of their current health.", evolvesInto:[], tier:1, damageTypes:["Base"], statusEffects:["Bleed"] },
+    { name:"Hemorrhage", slots:[["Bleed"],["Iron","Flesh"]], description:"Inflicts 3 stacks of bleed. When hitting an enemy with 12 stacks of bleed or more, consumes all stacks of bleed to deal 20% of their current health.", evolvesInto:[], tier:1, damageTypes:["Base"], statusEffects:["Bleed"] },
     { name:"Holy Laser", slots:[["Laser (Horizontal)"],["Laser (Vertical)"]], description:"Deals 24-36 damage to all enemies in the same row and column.", evolvesInto:[{name:"X Ray",with:["Laser Beam"]}], tier:1, damageTypes:["AOE"], statusEffects:[] },
     { name:"Incubus", slots:[["Charm"],["Dark"]], description:"Each hit has a 4% chance of charming the enemy for 9 seconds. Charmed enemies curse nearby enemies. Cursed enemies are dealt 100-200 after being hit 5 times.", evolvesInto:[{name:"Satan",with:["Succubus"]}], tier:1, damageTypes:["Base"], statusEffects:["Charm","Curse"] },
-    { name:"Inferno", slots:[["Burn"],["Wind","Time"]], description:"Applies 1 stack of burn every second to all enemies within a 2 tile radius. Burn lasts for 6 seconds, dealing 3-7 damage per stack per second.", evolvesInto:[], tier:1, damageTypes:["AOE"], statusEffects:["Burn"] },
+    { name:"Inferno", slots:[["Burn"],["Wind","Time"]], description:"Applies 1 stack of burn every second to all enemies within a 2 tile radius. Burn lasts for 6 seconds, dealing 3-7 damage per stack per second.", evolvesInto:[{name:"Armageddon",with:["Storm"]}], tier:1, damageTypes:["AOE"], statusEffects:["Burn"] },
     { name:"Landslide", slots:[["Stone"],["Earthquake"]], description:"Creates a landslide and destroys self upon hitting an enemy. The landslide lasts for 5 seconds and deals 20-30 damage per second to enemies within a 2 tile radius.", evolvesInto:[], tier:1, damageTypes:["Base","AOE"], statusEffects:["Landslide"] },
     { name:"Laser Beam", slots:[["Light"],["Laser (Horizontal)","Laser (Vertical)"]], description:"Emit a laser beam on hit that deals 30-42 damage and blinds enemies for 8 seconds.", evolvesInto:[{name:"X Ray",with:["Holy Laser"]}], tier:1, damageTypes:["Base","AOE"], statusEffects:["Blind"] },
     { name:"Laser Cutter", slots:[["Laser (Horizontal)","Laser (Vertical)"],["Steel"]], description:"Constantly emits a laser in front of it, which deals 100-150 damage per second.", evolvesInto:[], tier:2, damageTypes:["Base","AOE"], statusEffects:[] },
     { name:"Leech", slots:[["Brood Mother"],["Bleed"]], description:"Attaches up to 1 leech onto enemies it hits, which add 2 stacks of bleed per second (max 24 stacks).", evolvesInto:[], tier:1, damageTypes:["Base"], statusEffects:["Leech","Bleed"] },
+    { name:"Lightning Bug", slots:[["Lightning"],["Brood Mother"]], description:"Spawns a lightning bug each time it hits an enemy. Lightning bugs attack a random enemy, dealing 1-80 damage to up to 3 nearby enemies.", evolvesInto:[], tier:1, damageTypes:["Base","AOE"], statusEffects:["Lightning Bug Spawn"] },
     { name:"Lightning Rod", slots:[["Lightning"],["Iron"]], description:"Plants a lightning rod into enemies it hits. These enemies are struck by lightning every 3.0 seconds, dealing 1-30 damage to up to 8 nearby enemies.", evolvesInto:[], tier:1, damageTypes:["Base","AOE"], statusEffects:["Lightning Rod"] },
     { name:"Lovestruck", slots:[["Charm"],["Light","Lightning","Time"]], description:"Inflicts lovestruck on hit enemies for 20 seconds. Lovestruck units have a 50% chance of healing you for 5 health when they attack.", evolvesInto:[], tier:1, damageTypes:["Base"], statusEffects:["Lovestruck"] },
     { name:"Maggot", slots:[["Brood Mother"],["Cell"]], description:"Infest enemies on hit with maggots. When they die, they explode into 1-2 baby balls.", evolvesInto:[], tier:1, damageTypes:["Base"], statusEffects:["Infest","Baby Ball Spawn"] },
     { name:"Magma", slots:[["Burn"],["Earthquake"]], description:"Emits lava blobs over time. Enemies who walk into lava blobs are dealt 15-30 damage and gain 1 stack of burn (max 3 stacks). Burn lasts for 3 seconds, dealing 3-8 damage per stack per second. This ball and its lava blobs also deal 6-12 damage to nearby units.", evolvesInto:[], tier:1, damageTypes:["Base","AOE"], statusEffects:["Burn"] },
-    { name:"Mosquito King", slots:[["Vampire"],["Brood Mother"]], description:"Spawns a mosquito each time it hits an enemy. Mosquitos attack a random enemy, dealing 80-120 damage each. If a mosquito kills an enemy, they steal 1 health.", evolvesInto:[{name:"Nosferatu",with:["Vampire Lord","Spider Queen"]}], tier:1, damageTypes:["Base"], statusEffects:["Mosquito Spawn","Lifesteal"] },
-    { name:"Mosquito Swarm", slots:[["Vampire"],["Egg Sac"]], description:"Explodes into 3-6 mosquitos. Mosquitos attack random enemies, dealing 80-120 damage each. If a mosquito kills an enemy, they steal 1 health.", evolvesInto:[], tier:1, damageTypes:["Base"], statusEffects:["Mosquito Spawn","Lifesteal"] },
+    { name:"Mosquito King", slots:[["Vampire"],["Brood Mother"]], description:"Spawns a mosquito each time it hits an enemy. Mosquitos attack a random enemy, dealing 80-120 damage each. If a mosquito kills an enemy, they steal 1 health.", evolvesInto:[{name:"Nosferatu",with:["Vampire Lord","Spider Queen"]},{name:"Mosquito Kingdom",with:["Mosquito Swarm"]}], tier:1, damageTypes:["Base"], statusEffects:["Mosquito Spawn","Lifesteal"] },
+    { name:"Mosquito Kingdom", slots:[["Mosquito King"],["Mosquito Swarm"]], description:"Spawns 1-2 mosquitos each time it hits an enemy. Mosquitos attack a random enemy, dealing 100-150 damage each. If a mosquito kills an enemy, they steal 2 health.", evolvesInto:[], tier:2, damageTypes:["Base"], statusEffects:["Mosquito Spawn","Lifesteal"] },
+    { name:"Mosquito Swarm", slots:[["Vampire"],["Egg Sac"]], description:"Explodes into 3-6 mosquitos. Mosquitos attack random enemies, dealing 80-120 damage each. If a mosquito kills an enemy, they steal 1 health.", evolvesInto:[{name:"Mosquito Kingdom",with:["Mosquito King"]}], tier:1, damageTypes:["Base"], statusEffects:["Mosquito Spawn","Lifesteal"] },
     { name:"Nosferatu", slots:[["Vampire Lord"],["Spider Queen"],["Mosquito King"]], description:"Spawns a vampire bat each bounce. Vampire bats fly towards a random enemy, dealing 132-176 damage on hit, turning into a Vampire Lord.", evolvesInto:[], tier:2, damageTypes:["Base"], statusEffects:["Vampire Bat Spawn"] },
     { name:"Noxious", slots:[["Wind"],["Poison","Dark"]], description:"Passes through enemies and applies 3 stacks of poison to nearby enemies within a 2 tile radius. Poison lasts for 4 seconds and each stack deals 1-3 damage per second.", evolvesInto:[], tier:1, damageTypes:["Base"], statusEffects:["Poison"] },
     { name:"Nuclear Bomb", slots:[["Bomb"],["Poison"]], description:"Explodes when hitting an enemy, dealing 300-500 damage to nearby enemies and applying 1 stack of radiation to everyone present indefinitely (max 5 stacks). Each stack of radiation increases damage received by 10%. Has a 3 second cooldown.", evolvesInto:[], tier:2, damageTypes:["AOE"], statusEffects:["Radiation"] },
+    { name:"Offspring", slots:[["Cell"],["Flesh"]], description:"Splits into a clone on hit 4 times.", evolvesInto:[], tier:1, damageTypes:["Base"], statusEffects:["Clone"] },
     { name:"Overgrowth", slots:[["Earthquake"],["Cell"]], description:"Applies 1 stack of overgrowth. Upon reaching 3, consume all stacks and deal 150-200 damage to all enemies in a 3x3 tile square.", evolvesInto:[], tier:1, damageTypes:["Base","AOE"], statusEffects:["Overgrowth"] },
+    { name:"Petrify", slots:[["Stone"],["Flesh"]], description:"Petrifies all enemies within its sightline for 1.5 seconds when first launched, dealing 50-120 damage.", evolvesInto:[], tier:1, damageTypes:["Base"], statusEffects:["Petrify"] },
     { name:"Phantom", slots:[["Dark"],["Ghost"]], description:"Curse enemies on hit. Cursed enemies are dealt 100-200 damage after being hit 5 times.", evolvesInto:[{name:"Banshee",with:["Wraith"]}], tier:1, damageTypes:["Base"], statusEffects:["Curse"] },
-    { name:"Radiation Beam", slots:[["Laser (Horizontal)","Laser (Vertical)"],["Poison","Cell"]], description:"Emit a radiation beam on hit that deals 24-48 damage and applies 1 stack of radiation (max 5 stacks). Radiation lasts for 15 seconds and causes enemies to receive 10% more damage from all sources per stack.", evolvesInto:[], tier:1, damageTypes:["Base","AOE"], statusEffects:["Radiation"] },
+    { name:"Radiation Beam", slots:[["Laser (Horizontal)","Laser (Vertical)"],["Poison","Cell"]], description:"Emit a radiation beam on hit that deals 24-48 damage and applies 1 stack of radiation (max 5 stacks). Radiation lasts for 15 seconds and causes enemies to receive 10% more damage from all sources per stack.", evolvesInto:[{name:"Tumor",with:["Flesh"]}], tier:1, damageTypes:["Base","AOE"], statusEffects:["Radiation"] },
     { name:"Reaper", slots:[["Soul Sucker"],["Heart Swallower"]], description:"Has a 10% chance to kill enemies on impact, healing you for 5 health.", evolvesInto:[], tier:2, damageTypes:["Base"], statusEffects:["Instant Kill"] },
     { name:"Sacrifice", slots:[["Bleed"],["Dark"]], description:"Inflicts 4 stacks of bleed (max 15 stacks) and applies curse to hit enemies. Cursed enemies are dealt 50-100 after being hit 5 times.", evolvesInto:[], tier:1, damageTypes:["Base"], statusEffects:["Bleed","Curse"] },
     { name:"Sandstorm", slots:[["Earthquake","Stone"],["Wind"]], description:"Goes through enemies and is surrounded by a raging storm dealing 10-20 damage per second and blinding nearby enemies for 3 seconds.", evolvesInto:[], tier:1, damageTypes:["Base","AOE"], statusEffects:["Blind"] },
@@ -464,19 +474,21 @@ const GAME_DATA = {
     { name:"Soul Sucker", slots:[["Vampire"],["Ghost"]], description:"Passes through enemies and saps them, with a 30% chance of stealing 1 health and reducing their attack damage by 20%. Lifesteal chance only applies once per enemy.", evolvesInto:[{name:"Reaper",with:["Heart Swallower"]}], tier:1, damageTypes:["Base"], statusEffects:["Lifesteal","Attack Down"] },
     { name:"Spider Queen", slots:[["Brood Mother"],["Egg Sac"]], description:"Has a 25% chance of birthing an Egg Sac each time it hits an enemy.", evolvesInto:[{name:"Nosferatu",with:["Vampire Lord","Mosquito King"]}], tier:1, damageTypes:["Base"], statusEffects:["Baby Ball Spawn"] },
     { name:"Steel", slots:[["Iron"],["Stone"]], description:"Initially deals double damage but moves 50% slower. Damage increases by 10% each time it hits an enemy (max 300%).", evolvesInto:[{name:"Laser Cutter",with:["Laser (Horizontal) or Laser (Vertical)"]}], tier:1, damageTypes:["Base"], statusEffects:[] },
-    { name:"Storm", slots:[["Lightning"],["Wind"]], description:"Emits lightning to strike nearby enemies every second, dealing 1-40 damage.", evolvesInto:[], tier:1, damageTypes:["AOE"], statusEffects:[] },
+    { name:"Storm", slots:[["Lightning"],["Wind"]], description:"Emits lightning to strike nearby enemies every second, dealing 1-40 damage.", evolvesInto:[{name:"Armageddon",with:["Inferno"]}], tier:1, damageTypes:["AOE"], statusEffects:[] },
     { name:"Succubus", slots:[["Charm"],["Vampire"]], description:"Each hit has a 4% chance of charming the enemy for 9 seconds. Heals 1 when hitting a charmed enemy.", evolvesInto:[{name:"Satan",with:["Incubus"]}], tier:1, damageTypes:["Base"], statusEffects:["Charm"] },
     { name:"Sun", slots:[["Burn"],["Light"]], description:"Blind all enemies in view and add 1 stack of burn every second (max 5 stacks). Burn lasts for 6 seconds and deals 6-12 damage per stack per second.", evolvesInto:[{name:"Black Hole",with:["Dark or Time"]}], tier:1, damageTypes:["Base"], statusEffects:["Blind","Burn"] },
     { name:"Swamp", slots:[["Poison"],["Earthquake"]], description:"Leaves behind tar blobs over time. Enemies who walk into tar blobs are dealt 15-30, are slowed by 50% for 7 seconds and gain 1 stack of poison (max 8 stacks). Each stack of poison deals 1-3 damage per second. This ball and its tar blobs also deal 6-12 damage to nearby units.", evolvesInto:[], tier:1, damageTypes:["Base","AOE"], statusEffects:["Slow","Poison"] },
     { name:"Time Bomb", slots:[["Time"],["Bomb"]], description:"Throws a time bomb every few seconds, which explodes after a delay, dealing 80-120 damage to nearby enemies.", evolvesInto:[], tier:2, damageTypes:["Base","AOE"], statusEffects:["Time Bomb Spawn","Time Snare"] },
     { name:"Timestop", slots:[["Time"],["Freeze"]], description:"Freezes everything on the field for 5.0 seconds but destroys itself after hitting an enemy. Has a 30 second cooldown before it can be shot again.", evolvesInto:[], tier:1, damageTypes:["Base"], statusEffects:["Timestop"] },
+    { name:"Tumor", slots:[["Radiation Beam"],["Flesh"]], description:"Applies tumor on hit. Enemies with a tumor die after 40 seconds (except bosses).", evolvesInto:[], tier:2, damageTypes:["Base"], statusEffects:["Tumor"] },
     { name:"Vampire Lord", slots:[["Vampire"],["Bleed","Dark"]], description:"Each hit inflicts 3 stacks of bleed. Heals 1 health and consumes all stacks when hitting an enemy with at least 10 stacks of bleed.", evolvesInto:[{name:"Nosferatu",with:["Spider Queen","Mosquito King"]}], tier:1, damageTypes:["Base"], statusEffects:["Bleed","Heal"] },
     { name:"Venom", slots:[["Poison"],["Freeze"]], description:"Applies 1 stack of venom on hit (max 8 stacks). Each stack deals 3-6 damage per second and slows down enemies.", evolvesInto:[], tier:1, damageTypes:["Base"], statusEffects:["Venom","Slow"] },
     { name:"Virus", slots:[["Poison"],["Ghost","Cell"]], description:"Applies 1 stack of disease to units it hits (max 8 stacks). Disease lasts for 6 seconds. Each stack of disease deals 3-6 damage per second and diseased units have a 15% chance of passing a stack to undiseased nearby enemies each second.", evolvesInto:[], tier:1, damageTypes:["Base"], statusEffects:["Disease"] },
     { name:"Voluptuous Egg Sac", slots:[["Egg Sac"],["Cell"]], description:"Explodes into 2-3 egg sacs on hitting an enemy. Has a 3 second cooldown before it can be shot again.", evolvesInto:[], tier:1, damageTypes:["Base"], statusEffects:["Baby Ball Spawn"] },
     { name:"Warp", slots:[["Time"],["Light"]], description:"After each hit, warps to a random spot on the field and speeds up by 5%.", evolvesInto:[], tier:1, damageTypes:["Base"], statusEffects:[] },
     { name:"Wraith", slots:[["Freeze"],["Ghost"]], description:"Freezes any enemy it passes through for 0.8 seconds.", evolvesInto:[{name:"Banshee",with:["Phantom"]}], tier:1, damageTypes:["Base"], statusEffects:["Freeze"] },
-    { name:"X Ray", slots:[["Holy Laser"],["Laser Beam"]], description:"Emits an X-shaped laser on hit, which deals 50-75 damage to enemies and applies 1 stack of radiation (max 5 stacks). Radiation causes enemies to receive 10% more damage from all sources per stack.", evolvesInto:[], tier:2, damageTypes:["Base"], statusEffects:["Radiation"] }
+    { name:"X Ray", slots:[["Holy Laser"],["Laser Beam"]], description:"Emits an X-shaped laser on hit, which deals 50-75 damage to enemies and applies 1 stack of radiation (max 5 stacks). Radiation causes enemies to receive 10% more damage from all sources per stack.", evolvesInto:[], tier:2, damageTypes:["Base"], statusEffects:["Radiation"] },
+    { name:"Zombie", slots:[["Vampire"],["Flesh"]], description:"Infects enemies on hit, giving them a 40% chance to turn into a friendly zombie on death.", evolvesInto:[], tier:1, damageTypes:["Base"], statusEffects:["Zombie Infection","Zombie Spawn"] }
   ],
 
   basePassives: [
@@ -511,6 +523,7 @@ const GAME_DATA = {
     { name:"Magic Staff", description:"Increase area-of-effect damage (such as earthquake, laser, and lightning) by 20%.", appearance:"None", unlock:"Unlocked by default" },
     { name:"Magnet", description:"Increase range at which you pick up items and catch balls by 1.0 tiles.", appearance:"None", unlock:"Unlocked by default" },
     { name:"Midnight Oil", description:"Balls that hit flaming enemies light on fire and deal 10-20 bonus fire damage on the next hit.", appearance:"Requires a ball that applies Burn", unlock:"Unlocked by default" },
+    { name:"Platinum Dumbbell", description:"Balls deal 12% bonus damage until they hit the back of the field.", appearance:"None", unlock:"Unknown (wiki lists \"?\")" },
     { name:"Pressure Valve", description:"Enemies explode on death, dealing 20-30 damage to adjacent enemies.", appearance:"None", unlock:"Clear The BONExYARD" },
     { name:"Protective Charm", description:"Gain a shield that blocks the next damage you would receive. Recharges after 60 seconds.", appearance:"None", unlock:"Clear The FUNGALxFOREST" },
     { name:"Radiant Feather", description:"Increases ball launch speed by 20%, but get knocked back a little each time you shoot a ball.", appearance:"None", unlock:"Unlocked by default" },
@@ -536,6 +549,7 @@ const GAME_DATA = {
   ],
 
   evolvedPassives: [
+    { name:"Ardent Tire", slots:[["Wagon Wheel"],["Rubber Headband"]], description:"Each bounce increases ball speed by 10% and damage by 5%.", tier:1 },
     { name:"Argent Stopwatch", slots:[["Hourglass"],["Silver Bullet"]], description:"Balls deal 200% damage, but damage decays by 20% each time they bounce (minimum 100%).", tier:1 },
     { name:"Arrow of Fate", slots:[["Lover's Quiver"],["Hand Mirror"]], description:"Projectiles no longer hurt you. Shoot 1-2 baby balls when hit by a projectile.", tier:1 },
     { name:"Cornucopia", slots:[["Baby Rattle"],["War Horn"]], description:"Each time baby balls are created, spawn 0-1 additional baby balls.", tier:1 },
@@ -544,10 +558,13 @@ const GAME_DATA = {
     { name:"Full Metal Rapier", slots:[["Iron Onesie"],["Sword Breaker"]], description:"Balls deal 1% more damage for each baby ball and enemy on the field.", tier:1 },
     { name:"Gracious Impaler", slots:[["Reacher's Spear"],["Deadeye's Amulet"]], description:"Critical hits have a 5% chance to instantly kill enemies.", tier:1 },
     { name:"Grotesque Artillery", slots:[["Turret"],["Hand Fan"]], description:"Floats around your character and shoots a random level 1 unevolved special ball at enemies every 8.0 seconds.", tier:1 },
+    { name:"Inglorious Hammer", slots:[["Platinum Dumbbell"],["Upturned Hatchet"]], description:"When balls hit a wall or the back of the field, they hit a random enemy with 50% bonus damage.", tier:1 },
     { name:"Odiferous Shell", slots:[["Wretched Onion"],["Breastplate"]], description:"When you touch enemies, they have a 50% chance of instantly dying.", tier:1 },
     { name:"Phantom Regalia", slots:[["Ghostly Corset"],["Ethereal Cloak"]], description:"Balls go through enemies until they hit the back wall. Balls deal 50% more damage when going through enemies.", tier:1 },
+    { name:"Remote Detonator", slots:[["Pressure Valve"],["Magnet"]], description:"Enemies spawn a level 1 bomb ball upon dying.", tier:1 },
     { name:"Soul Reaver", slots:[["Vampiric Sword"],["Everflowing Goblet"]], description:"Each kill heals you by 1 and you can heal past your max health at 30% efficiency.", tier:1 },
     { name:"Tormenters Mask", slots:[["Spiked Collar"],["Crown of Thorns"]], description:"Enemies have a 10% chance of dying immediately the first time they detect you.", tier:1 },
+    { name:"Windweaver", slots:[["Bottled Tornado"],["Slingshot"]], description:"Shoot a level 1 wind ball every time you pick up a gem.", tier:1 },
     { name:"Wings of the Anointed", slots:[["Radiant Feather"],["Fleet Feet"]], description:"Balls move 40% faster and you move 20% faster. You no longer are affected by environmental hazards on the ground.", tier:2 }
   ],
 
@@ -572,6 +589,8 @@ const GAME_DATA = {
     { name:"The Carouser", ball:"Charm", ability:"Balls can briefly orbit around the player when on a return trajectory.", unlock:"Build the Party House (blueprint: The VASTxVOID)", flavor:"The life of the party.", tags:["orbit"] },
     { name:"The Tunneller", ball:"Earthquake", ability:"Balls wrap around the top and bottom of the screen.", unlock:"Build the Stone Domain (blueprint: The SMOLDERINGxDEPTHS)", flavor:"Always digging deeper.", tags:["wrap"] },
     { name:"The Tiptoer", ball:"Laser (Horizontal)", ability:"Can't be detected by enemies (except bosses and minibosses), but has drastically less health.", unlock:"Build the Hidden Temple (blueprint: The SMOLDERINGxDEPTHS)", flavor:"One who tiptoes.", tags:["stealth"] },
+    { name:"The Ballbearer", ball:"Stone", ability:"Has twice as many ball slots, but no passive slots.", unlock:"Build the Ball House (blueprint: The VASTxVOID)", flavor:"Eyes on the prize.", tags:["moreBalls","noPassives"] },
+    { name:"The Hoary Hoarder", ball:"None", ability:"Has only 2 ball slots, but any remaining equipment slots become passive slots.", unlock:"Build the Unstable Tower (blueprint: The HEAVENLYxGATES)", flavor:"One's trash is another's treasure.", tags:["morePassives","fewerBalls"] },
     { name:"The False Messiah", ball:"Bleed", ability:"If streaming on Twitch, the audience can vote on certain choices and random events.", unlock:"Activate the Twitch Extension (PC exclusive)", flavor:"A controversial leader with boundless charisma.", tags:[] }
   ],
 
@@ -589,22 +608,24 @@ const GAME_DATA = {
     { chars:["The Makeshift Sisyphus","The Embedded"], balls:["Swamp","Freeze","Laser","Wind","Lightning"], passives:["Magic Staff","Hand Mirror","Dynamite","Cursed Elixir","Shortbow"],
       why:"Pure AOE build; piercing makes every AOE ball sweep the whole column, and their starters (Earthquake + Poison) evolve into Swamp." },
     { chars:["The Repentant","The Physicist"], balls:["Assassin","Frozen Flame","Radiation Beam","Noxious","Ghost"], passives:["Phantom Regalia","Wings of the Anointed","Magnet","Magic Staff","Radiant Feather"],
-      why:"Rebound-focused; gravity pulls balls to the back wall and the Repentant's return trip damages everything on the way home." }
+      why:"Rebound-focused; gravity pulls balls to the back wall and the Repentant's return trip damages everything on the way home." },
+    { chars:["The Hoary Hoarder","The Empty Nester"], balls:["Inferno","Storm","Magma","Armageddon"], passives:["Grotesque Artillery","Windweaver","Remote Detonator"],
+      why:"Both characters run with very few balls in play (2 slots and no baby balls respectively), so lean on high-impact single AOE balls and passives like Grotesque Artillery, Windweaver, and Remote Detonator to compensate for the low ball count." }
   ]
 };
 
 /* ============================ sanity assertions ============================ */
 (function(){
   const t2 = GAME_DATA.evolvedBalls.filter(e=>e.tier===2).map(e=>e.name).sort();
-  console.assert(GAME_DATA.baseBalls.length===20, "Expected 20 base balls, got "+GAME_DATA.baseBalls.length);
-  console.assert(GAME_DATA.evolvedBalls.length===59, "Expected 59 evolved balls, got "+GAME_DATA.evolvedBalls.length);
-  console.assert(t2.length===10, "Expected 10 Tier 2 evolutions, got "+t2.length+": "+t2.join(", "));
-  console.assert(JSON.stringify(t2)===JSON.stringify(["Banshee","Black Hole","Laser Cutter","Nosferatu","Nuclear Bomb","Reaper","Satan","Sniper","Time Bomb","X Ray"]), "Tier 2 list mismatch: "+t2.join(", "));
-  console.assert(GAME_DATA.basePassives.length===53, "Expected 53 base passives, got "+GAME_DATA.basePassives.length);
-  console.assert(GAME_DATA.evolvedPassives.length===13, "Expected 13 evolved passives, got "+GAME_DATA.evolvedPassives.length);
-  console.assert(GAME_DATA.characters.length===21, "Expected 21 characters, got "+GAME_DATA.characters.length);
+  console.assert(GAME_DATA.baseBalls.length===21, "Expected 21 base balls, got "+GAME_DATA.baseBalls.length);
+  console.assert(GAME_DATA.evolvedBalls.length===69, "Expected 69 evolved balls, got "+GAME_DATA.evolvedBalls.length);
+  console.assert(t2.length===13, "Expected 13 Tier 2 evolutions, got "+t2.length+": "+t2.join(", "));
+  console.assert(JSON.stringify(t2)===JSON.stringify(["Armageddon","Banshee","Black Hole","Laser Cutter","Mosquito Kingdom","Nosferatu","Nuclear Bomb","Reaper","Satan","Sniper","Time Bomb","Tumor","X Ray"]), "Tier 2 list mismatch: "+t2.join(", "));
+  console.assert(GAME_DATA.basePassives.length===54, "Expected 54 base passives, got "+GAME_DATA.basePassives.length);
+  console.assert(GAME_DATA.evolvedPassives.length===17, "Expected 17 evolved passives, got "+GAME_DATA.evolvedPassives.length);
+  console.assert(GAME_DATA.characters.length===23, "Expected 23 characters, got "+GAME_DATA.characters.length);
   const baseNames = new Set(GAME_DATA.baseBalls.map(b=>b.name));
-  GAME_DATA.characters.forEach(c=>console.assert(baseNames.has(c.ball), "Character "+c.name+" has unknown starting ball "+c.ball));
+  GAME_DATA.characters.forEach(c=>console.assert(c.ball==="None" || baseNames.has(c.ball), "Character "+c.name+" has unknown starting ball "+c.ball));
 })();
 
 /* ============================ helpers / derived ============================ */
@@ -674,7 +695,9 @@ const STATUS_COLORS = {
   "Lovestruck":"#f06292","Berserk":"#e0603a","Slow":"#7f9bb3","Heal":"#6fdc8c","Lifesteal":"#c0577f",
   "Attack Down":"#8a8fa3","Instant Kill":"#e8e8e8","Baby Ball Spawn":"#6aa7d8","Sniper Baby Ball Spawn":"#6aa7d8",
   "Clone":"#6ad8c8","Mosquito Spawn":"#b08c5a","Vampire Bat Spawn":"#7a4a6e","Infest":"#a3b03f",
-  "Overgrowth":"#4fae60","Landslide":"#b08968","Lightning Rod":"#e8d44d"
+  "Overgrowth":"#4fae60","Landslide":"#b08968","Lightning Rod":"#e8d44d",
+  "Petrify":"#9c9c8a","Tumor":"#a67c52","Zombie Infection":"#5a8c4a","Zombie Spawn":"#5a8c4a",
+  "Fleshy Baby Ball Spawn":"#c97b7b","Lightning Bug Spawn":"#d4c24a"
 };
 function statusTag(s){
   const c = STATUS_COLORS[s] || "#8a8fa3";
@@ -715,6 +738,12 @@ function pill(name){
   const isEvoBall = EVO_BY_NAME[name] || EVOPAS_NAMES.has(name);
   return `<span class="pill${isEvoBall?" evolved":""}">${esc(name)}</span>`;
 }
+// A character's starting-ball chip. The Hoary Hoarder starts with no ball ("None").
+function starterChip(ball){
+  return (!ball || ball==="None")
+    ? `<span class="pill" style="background:#241f2b;border-color:#3a3446;color:var(--muted)">No starting ball</span>`
+    : pill(ball);
+}
 function recipeHTML(slots){
   return `<span class="recipe">` + slots.map(slot =>
     slot.map(pill).join(`<span class="op">or</span>`)
@@ -747,8 +776,8 @@ function updateProgress(){
   const p = EPAS_IDS.filter(id=>checks[id]).length;
   document.getElementById("evo-count").textContent = e;
   document.getElementById("pas-count").textContent = p;
-  document.getElementById("evo-bar").style.width = (e/59*100)+"%";
-  document.getElementById("pas-bar").style.width = (p/13*100)+"%";
+  document.getElementById("evo-bar").style.width = (e/69*100)+"%";
+  document.getElementById("pas-bar").style.width = (p/17*100)+"%";
 }
 
 /* ============================ table rendering ============================ */
@@ -1086,7 +1115,7 @@ function renderCharGrid(){
     el.innerHTML = `${avatarHTML(c)}
       <div class="cc-info">
         <div class="cc-name">${esc(c.name)}</div>
-        <div>${pill(c.ball)}</div>
+        <div>${starterChip(c.ball)}</div>
         <div class="cc-ability">${esc(c.ability)}</div>
         ${hint}
       </div>`;
@@ -1114,7 +1143,7 @@ function renderSlots(){
     el.querySelectorAll(".rm").forEach(b=>b.remove());
     if(c){
       content.innerHTML = `<div class="slot-char">${avatarHTML(c)}
-        <div><div style="font-weight:700">${esc(c.name)}</div><div>${pill(c.ball)}</div></div></div>`;
+        <div><div style="font-weight:700">${esc(c.name)}</div><div>${starterChip(c.ball)}</div></div></div>`;
       const rm = document.createElement("button");
       rm.className = "rm"; rm.textContent = "✕"; rm.title = "Remove";
       rm.addEventListener("click",()=>{ teamSlots[i] = null; saveTeam(); renderTeam(); });
@@ -1138,7 +1167,7 @@ function renderTeamOutput(){
     const byBall = all.filter(x=>x.ballScore>0).sort((x,y)=>y.ballScore-x.ballScore || byName(x,y)).slice(0,5);
     const byAbility = all.filter(x=>x.abilityScore>0).sort((x,y)=>y.abilityScore-x.abilityScore || byName(x,y)).slice(0,5);
     out.innerHTML = `<div class="reco-panel">
-      <b>Recommended partners for ${esc(a.name)}</b> <span style="color:var(--muted)">(starting ball: ${esc(a.ball)})</span>
+      <b>Recommended partners for ${esc(a.name)}</b> <span style="color:var(--muted)">(starting ball: ${a.ball==="None"?"none":esc(a.ball)})</span>
       <ol>${overall.map(r=>`<li><b>${esc(r.c.name)}</b> — ${esc(r.reasons[0]||"General flexibility")} <span style="color:var(--muted);font-size:.76rem">(ball ${r.ballScore} · ability ${r.abilityScore}${r.community?" · ★ community":""} → ${r.score})</span></li>`).join("")}</ol>
       <div class="cols">
         <div class="colbox"><b>Best ball fusions</b>
@@ -1165,7 +1194,11 @@ function renderTeamOutput(){
   const ratingHTML = `<p style="font-size:.8rem;color:var(--muted);margin:.3rem 0 0">Pair rating: <b style="color:var(--text)">${sp.score}</b> — ball fusion ${sp.ballScore} · ability synergy ${sp.abilityScore}${sp.community?" · community pick +10":""}</p>`;
 
   let starterHTML;
-  if(dup){
+  const noBall = a.ball==="None" || b.ball==="None";
+  if(noBall){
+    const who = a.ball==="None" ? a : b;
+    starterHTML = `<p style="font-size:.85rem;color:var(--muted)"><b>${esc(who.name)}</b> starts with no ball, so there is no starter fusion — build the run around ${esc((who===a?b:a).name)}'s starter and the balls you pick up.</p>`;
+  } else if(dup){
     starterHTML = `<div class="warn">⚠ Duplicate starter: both characters start with <b>${esc(a.ball)}</b>. A ball cannot combine with itself, so the second copy of ${esc(a.ball)} is wasted — no free starter evolution here.</div>`;
   } else if(evos.length){
     starterHTML = evos.map(e=>`<div class="evo-callout"><b>${esc(a.ball)} + ${esc(b.ball)} → ${esc(e.name)}</b><br>${esc(e.description)}</div>`).join("");
@@ -1173,8 +1206,10 @@ function renderTeamOutput(){
     starterHTML = `<p style="font-size:.85rem;color:var(--muted)">${esc(a.ball)} and ${esc(b.ball)} do not evolve together directly — no free starter evolution, but see the shared targets below.</p>`;
   }
 
-  const thirds = [...st.entries()].sort((x,y)=>x[0].localeCompare(y[0]));
-  const stHTML = thirds.length
+  const thirds = noBall ? [] : [...st.entries()].sort((x,y)=>x[0].localeCompare(y[0]));
+  const stHTML = noBall
+    ? `<p class="undoc">Only one starting ball in this pairing — no shared two-starter targets.</p>`
+    : thirds.length
     ? `<ul>${thirds.map(([third,evosSet])=>`<li>${pill(third)} <span class="op" style="color:var(--muted)">unlocks</span> ${[...evosSet].sort().map(pill).join(" ")}</li>`).join("")}</ul>`
     : `<p class="undoc">No evolutions reachable with one extra ball.</p>`;
 
@@ -1189,8 +1224,8 @@ function renderTeamOutput(){
   out.innerHTML = `<div class="report">
     <b style="font-size:.95rem">${esc(a.name)} × ${esc(b.name)}</b>
     <div class="cols">
-      <div class="colbox"><b>${esc(a.name)}</b> — ${pill(a.ball)}<br>${esc(a.ability)}</div>
-      <div class="colbox"><b>${esc(b.name)}</b> — ${pill(b.ball)}<br>${esc(b.ability)}</div>
+      <div class="colbox"><b>${esc(a.name)}</b> — ${starterChip(a.ball)}<br>${esc(a.ability)}</div>
+      <div class="colbox"><b>${esc(b.name)}</b> — ${starterChip(b.ball)}<br>${esc(b.ability)}</div>
     </div>
     ${ratingHTML}
     <h3 style="margin:.8rem 0 .3rem">How their abilities interact</h3>
@@ -1350,18 +1385,21 @@ updateProgress();
 // acceptance self-checks (console only)
 (function(){
   const freezeDirect = GAME_DATA.evolvedBalls.filter(e=>directBases(e).has("Freeze")).map(e=>e.name).sort();
-  console.assert(JSON.stringify(freezeDirect)===JSON.stringify(["Blizzard","Freeze Ray","Frozen Flame","Glacier","Timestop","Venom","Wraith"]),
+  console.assert(JSON.stringify(freezeDirect)===JSON.stringify(["Blizzard","Elemental","Freeze Ray","Frozen Flame","Glacier","Timestop","Venom","Wraith"]),
     "Freeze direct-uses mismatch: "+freezeDirect.join(", "));
   const vampDirect = GAME_DATA.evolvedBalls.filter(e=>directBases(e).has("Vampire")).map(e=>e.name).sort();
-  console.assert(JSON.stringify(vampDirect)===JSON.stringify(["Mosquito King","Mosquito Swarm","Soul Sucker","Succubus","Vampire Lord"]),
+  console.assert(JSON.stringify(vampDirect)===JSON.stringify(["Mosquito King","Mosquito Swarm","Soul Sucker","Succubus","Vampire Lord","Zombie"]),
     "Vampire direct-uses mismatch: "+vampDirect.join(", "));
   const vampIndirect = GAME_DATA.evolvedBalls.filter(e=>!directBases(e).has("Vampire") && chainBases(e.name).has("Vampire")).map(e=>e.name).sort();
-  console.assert(JSON.stringify(vampIndirect)===JSON.stringify(["Nosferatu","Reaper","Satan"]),
+  console.assert(JSON.stringify(vampIndirect)===JSON.stringify(["Mosquito Kingdom","Nosferatu","Reaper","Satan"]),
     "Vampire indirect-uses mismatch: "+vampIndirect.join(", "));
   console.assert(findDirectEvos("Bleed","Iron").some(e=>e.name==="Hemorrhage"), "Bleed+Iron should give Hemorrhage");
+  console.assert(findDirectEvos("Bleed","Flesh").some(e=>e.name==="Hemorrhage"), "Bleed+Flesh should also give Hemorrhage");
   console.assert(findDirectEvos("Bleed","Charm").some(e=>e.name==="Berserk"), "Bleed+Charm should give Berserk");
   console.assert(findDirectEvos("Brood Mother","Egg Sac").some(e=>e.name==="Spider Queen"), "Brood Mother+Egg Sac should give Spider Queen");
   console.assert(findDirectEvos("Laser (Vertical)","Laser (Horizontal)").some(e=>e.name==="Holy Laser"), "Lasers should give Holy Laser");
+  console.assert(findDirectEvos("Stone","Flesh").some(e=>e.name==="Petrify"), "Stone+Flesh should give Petrify");
+  console.assert(findDirectEvos("Vampire","Flesh").some(e=>e.name==="Zombie"), "Vampire+Flesh should give Zombie");
   console.assert(findDirectEvos("Bleed","Bleed").length===0, "Duplicate ball must not evolve with itself");
 })();
 </script>

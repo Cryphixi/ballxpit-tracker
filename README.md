@@ -6,15 +6,15 @@ Matchmaker team builder that recommends character pairings.
 
 **Live site:** https://cryphixi.github.io/ballxpit-tracker/
 
-Data current through the **Shadow Update (April 27, 2026)**. The Naturalist
-Update (July 2026) is not yet included.
+Data current through the **Naturalist Update (August 6, 2026)**, BALL x PIT's
+final free content update.
 
 ## Features
 
-- **Base Balls** — all 20, with damage types, status effects, starting characters, and unlock conditions.
-- **Evolutions** — all 59 evolved balls with exact recipes, sortable and filterable by tier or by which base ball they use. Every row expands into a detail panel.
+- **Base Balls** — all 21, with damage types, status effects, starting characters, and unlock conditions.
+- **Evolutions** — all 69 evolved balls with exact recipes, sortable and filterable by tier or by which base ball they use. Every row expands into a detail panel.
 - **By Base Ball** — pick a base ball, see everything it makes (direct recipes and full-chain indirect ones).
-- **Passives** — all 53 base passives plus the 13 evolved passives with recipes.
+- **Passives** — all 54 base passives plus the 17 evolved passives with recipes.
 - **Team Builder** — drag or tap two characters into the Matchmaker slots. Recommendations are scored on two separate axes: **ball fusion** (do their starting balls evolve together?) and **ability synergy** (do their abilities actually complement each other?), plus curated community combos.
 - Check-off boxes on every evolution and evolved passive, saved to `localStorage`, with live progress counters.
 - Works offline once loaded. No build step, no framework, no tracking, no backend.
