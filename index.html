@@ -632,6 +632,39 @@ const GAME_DATA = {
 const slug = n => n.toLowerCase().replace(/'/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 
+// Matchmaker building pairing restrictions — these character pairs cannot actually be
+// selected together in-game (confirmed via ballxpit.wiki.gg's Matchmaker page & community reports).
+const INCOMPATIBLE_PAIRS = [
+  ["The Itchy Finger","The Tactician"],
+  ["The Repentant","The Shieldbearer"],
+  ["The Repentant","The Flagellant"],
+  ["The Repentant","The Tunneller"],
+  ["The Cohabitants","The Makeshift Sisyphus"],
+  ["The Cohabitants","The Spendthrift"],
+  ["The Cohabitants","The Juggler"],
+  ["The Cohabitants","The Falconer"],
+  ["The Cogitator","The Radical"],
+  ["The Shade","The Makeshift Sisyphus"],
+  ["The Shade","The Falconer"],
+  ["The Makeshift Sisyphus","The Spendthrift"],
+  ["The Shieldbearer","The Flagellant"],
+  ["The Shieldbearer","The Physicist"],
+  ["The Shieldbearer","The Tactician"],
+  ["The Flagellant","The Juggler"],
+  ["The Flagellant","The Physicist"],
+  ["The Flagellant","The Tactician"],
+  ["The Tactician","The Falconer"],
+  ["The Tactician","The Carouser"],
+];
+const INCOMPATIBLE_SET = new Set(INCOMPATIBLE_PAIRS.map(([a,b])=>[a,b].sort().join("||")));
+// The False Messiah is a special case: it cannot bring or be brought as a second
+// character at all, so it's incompatible with every other character.
+function isIncompatible(aName, bName){
+  if(!aName || !bName || aName===bName) return false;
+  if(aName==="The False Messiah" || bName==="The False Messiah") return true;
+  return INCOMPATIBLE_SET.has([aName,bName].sort().join("||"));
+}
+
 const BASE_NAMES = new Set(GAME_DATA.baseBalls.map(b=>b.name));
 const EVO_BY_NAME = Object.fromEntries(GAME_DATA.evolvedBalls.map(e=>[e.name,e]));
 const BASE_BY_NAME = Object.fromEntries(GAME_DATA.baseBalls.map(b=>[b.name,b]));
@@ -808,6 +841,15 @@ function ballDetailHTML(item, isBase){
     parts.push(`<div><span class="lbl">Unlock</span>${esc(item.unlock)}</div>`);
   } else {
     parts.push(`<div><span class="lbl">Recipe</span>${recipeHTML(item.slots)}</div>`);
+    const chainIngredients = [...new Set(item.slots.flat().filter(o=>!BASE_NAMES.has(o)))];
+    if(chainIngredients.length){
+      const rows = chainIngredients.map(ing=>{
+        const sub = EVO_BY_NAME[ing];
+        const subRecipe = sub ? recipeHTML(sub.slots) : "";
+        return `<div style="display:flex;align-items:center;gap:.3rem;flex-wrap:wrap;margin:.15rem 0">${pill(ing)}<span class="op" style="color:var(--muted);font-size:.72rem">=</span>${subRecipe}</div>`;
+      }).join("");
+      parts.push(`<div><span class="lbl">Base Balls Needed</span>${rows}</div>`);
+    }
     if(item.evolvesInto.length){
       parts.push(`<div><span class="lbl">Evolves Further Into</span>${item.evolvesInto.map(e=>`${pill(e.name)} <span class="op" style="color:var(--muted);font-size:.76rem">(with ${e.with.map(esc).join(" + ")})</span>`).join(" &nbsp; ")}</div>`);
     }
@@ -1088,8 +1130,9 @@ function renderCharGrid(){
   let cards = GAME_DATA.characters.map(c=>{
     const s = slug(c.name);
     let scoreInfo = null;
-    if(sel && !bothFilled && s!==teamSlots[0]) scoreInfo = scorePartner(sel, c);
-    return { c, s, scoreInfo };
+    const blocked = sel && !bothFilled && s!==teamSlots[0] && isIncompatible(sel.name, c.name);
+    if(sel && !bothFilled && s!==teamSlots[0] && !blocked) scoreInfo = scorePartner(sel, c);
+    return { c, s, scoreInfo, blocked };
   });
   if(sel && !bothFilled){
     cards.sort((x,y)=>{
@@ -1099,18 +1142,22 @@ function renderCharGrid(){
   }
   const topSlugs = sel && !bothFilled
     ? cards.filter(x=>x.scoreInfo).slice(0,5).map(x=>x.s) : [];
-  cards.forEach(({c,s,scoreInfo})=>{
+  cards.forEach(({c,s,scoreInfo,blocked})=>{
     const inSlot = teamSlots.includes(s);
     const el = document.createElement("button");
-    el.className = "char-card"+(inSlot?" in-slot":"")+(topSlugs.includes(s)?" recommended":"");
+    el.className = "char-card"+(inSlot?" in-slot":"")+(topSlugs.includes(s)?" recommended":"")+(blocked?" disabled":"");
     el.dataset.slug = s;
     el.dataset.search = (c.name+" "+c.ball+" "+c.ability).toLowerCase();
-    el.draggable = !inSlot;
+    el.draggable = !inSlot && !blocked;
     let hint = "";
-    if(scoreInfo && scoreInfo.reasons.length) hint = `<div class="cc-hint">${esc(scoreInfo.reasons[0])}</div>`;
-    if(sel && !bothFilled && s!==teamSlots[0]){
-      const evos = findDirectEvos(sel.ball, c.ball);
-      if(evos.length) hint = `<div class="cc-hint">${esc(sel.ball)} + ${esc(c.ball)} evolves into ${esc(evos.map(e=>e.name).join(" / "))}</div>`;
+    if(blocked){
+      hint = `<div class="cc-hint" style="color:var(--red,#c0524a)">✕ Can't be paired with ${esc(sel.name)} (blocked in-game)</div>`;
+    } else {
+      if(scoreInfo && scoreInfo.reasons.length) hint = `<div class="cc-hint">${esc(scoreInfo.reasons[0])}</div>`;
+      if(sel && !bothFilled && s!==teamSlots[0]){
+        const evos = findDirectEvos(sel.ball, c.ball);
+        if(evos.length) hint = `<div class="cc-hint">${esc(sel.ball)} + ${esc(c.ball)} evolves into ${esc(evos.map(e=>e.name).join(" / "))}</div>`;
+      }
     }
     el.innerHTML = `${avatarHTML(c)}
       <div class="cc-info">
@@ -1121,7 +1168,8 @@ function renderCharGrid(){
       </div>`;
     el.addEventListener("click",()=>{
       if(teamSlots.includes(s)) return;
-      if(!teamSlots[0]) teamSlots[0] = s;
+      if(!teamSlots[0]){ teamSlots[0] = s; }
+      else if(isIncompatible(CHAR_BY_SLUG[teamSlots[0]].name, c.name)){ return; }
       else if(!teamSlots[1]) teamSlots[1] = s;
       else teamSlots[1] = s;
       saveTeam(); renderTeam();
@@ -1162,6 +1210,7 @@ function renderTeamOutput(){
     const byName = (x,y)=>x.c.name.localeCompare(y.c.name);
     const all = GAME_DATA.characters
       .filter(c=>slug(c.name)!==teamSlots[0])
+      .filter(c=>!isIncompatible(a.name, c.name))
       .map(c=>({c, ...scorePartner(a,c)}));
     const overall = [...all].sort((x,y)=>y.score-x.score || byName(x,y)).slice(0,5);
     const byBall = all.filter(x=>x.ballScore>0).sort((x,y)=>y.ballScore-x.ballScore || byName(x,y)).slice(0,5);
@@ -1181,6 +1230,17 @@ function renderTeamOutput(){
     return;
   }
   if(!a || !b){ out.innerHTML = ""; return; }
+
+  if(isIncompatible(a.name, b.name)){
+    const why = (a.name==="The False Messiah" || b.name==="The False Messiah")
+      ? "The False Messiah cannot bring or be brought along as a second character on a run."
+      : "The Matchmaker building blocks this specific pairing — the game will refuse to let you select them together (likely due to clashing passives).";
+    out.innerHTML = `<div class="report">
+      <b style="font-size:.95rem">${esc(a.name)} × ${esc(b.name)}</b>
+      <div class="warn" style="margin-top:.6rem">✕ <b>This pairing isn't actually available in-game.</b> ${esc(why)} Pick a different partner for ${esc(a.name==="The False Messiah"?b.name:a.name)}.</div>
+    </div>`;
+    return;
+  }
 
   const sp = scorePartner(a,b);
   const evos = sp.evos;
@@ -1251,6 +1311,8 @@ function setupSlotsDnD(){
       ev.preventDefault(); el.classList.remove("dragover");
       const s = ev.dataTransfer.getData("text/plain");
       if(!CHAR_BY_SLUG[s]) return;
+      const other = teamSlots[1-i];
+      if(other && other!==s && isIncompatible(CHAR_BY_SLUG[other].name, CHAR_BY_SLUG[s].name)) return;
       if(teamSlots[1-i]===s) teamSlots[1-i] = null;
       teamSlots[i] = s;
       saveTeam(); renderTeam();
