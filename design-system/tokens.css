@@ -57,6 +57,16 @@
   --glow-box: 0 0 12px #e9b75f33;
   --glow-sprite: drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 8px var(--gold));
   --glow-sprite-ok: drop-shadow(0 0 2px var(--moss)) drop-shadow(0 0 6px var(--moss));
+  --glow-tree: 0 0 14px #e9b75f22;
+  --rainbow: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bff95, #6bc5ff, #c56bff, #ff6b6b);
+  --scrim: #0c0a0bcc;       /* behind dialogs and sheets */
+  --star: #eddcd566;        /* Fusion Reactor static starfield dots */
+  --grid-line: #a8693f1f;   /* Fusion Reactor static grid */
+  --focus: var(--gold);     /* keyboard focus ring */
+
+  /* Layout */
+  --nav-h: 54px;
+  --shell-max: 1240px;
 }
 
 /* Standard font setting: put .std on <html> */
