@@ -195,3 +195,10 @@ img/characters/the-tiptoer.png   <- The Tiptoer
 img/characters/the-false-messiah.png   <- The False Messiah
 img/characters/the-ballbearer.png   <- The Ballbearer
 img/characters/the-hoary-hoarder.png   <- The Hoary Hoarder
+
+== Risen Ballbylon sprites (added Dec 2026) ==
+77 DLC sprites (24 balls, 45 passives, 8 characters) come from Tomas Kirnak's
+ball-x-pit-companion (github.com/tomaskir/ball-x-pit-companion, MIT code).
+He extracted them from the BALL x PIT v1.308 Risen Ballbylon game files.
+Ball x Pit game art is (c) Kenomi LLC / Kenny Sun. Used for identification in a
+non-commercial fan tool; will be removed on request of the rights holder.

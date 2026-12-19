@@ -1,0 +1,70 @@
+/* Ball x Pit Tracker design tokens.
+   Source of truth for colors, type, spacing and effects.
+   Taken from the Claude Design prototype (Ball x Pit Tracker run companion prototype). */
+
+@font-face { font-family: "Jacquard 12"; src: url("../draft/fonts/Jacquard12-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Pixelify Sans"; src: url("../draft/fonts/PixelifySans.ttf") format("truetype"); font-weight: 400 700; font-display: swap; }
+
+:root {
+  /* Surfaces, darkest to lightest */
+  --bg: #0c0a0b;            /* page */
+  --bar: #140f11;           /* header, nav, insets, input wells */
+  --card: #1f171b;          /* cards, tiles, secondary buttons */
+  --panel: #2a1f25;         /* the framed main panel */
+  --sel-bg: #2a1d14;        /* selected tile, primary button */
+  --danger-bg: #24161b;     /* warning rows */
+  --ok-bg: #1b2414;         /* success, mod connected */
+
+  /* Lines */
+  --copper: #a8693f;        /* frame, active borders, chevrons */
+  --copper-dim: #5e3a25;    /* resting borders */
+  --line-off: #3a2a2f;      /* disabled controls */
+
+  /* Text */
+  --text: #eddcd5;          /* body */
+  --title: #f2c2c0;         /* titles, names */
+  --muted: #b9a19d;         /* supporting text */
+  --faint: #a89593;         /* labels, inactive nav */
+  --number: #ffffff;        /* power and damage numbers: bold, full opacity */
+  --link: #d39a63;
+
+  /* Signals */
+  --gold: #e9b75f;          /* selected, best pick, primary action */
+  --moss: #9cc47a;          /* owned, success, mod connected */
+  --moss-dim: #6f8f55;
+  --rose: #d9707e;          /* secondary bars, route badge */
+  --warn-text: #f0a0a0;     /* needs attention */
+  --warn-line: #8e4352;
+
+  /* Type */
+  --font-display: "Jacquard 12", serif;          /* headings, big names */
+  --font-body: "Pixelify Sans", monospace;       /* everything else */
+  --font-display-std: Georgia, "Times New Roman", serif;   /* Standard font setting */
+  --font-body-std: system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --fs-h1: 28px; --fs-h2: 32px; --fs-h3: 24px; --fs-tile-title: 24px;
+  --fs-body: 15px; --fs-sm: 13px; --fs-xs: 12px; --fs-2xs: 11px; --fs-3xs: 10px;
+
+  /* Space */
+  --s-1: 4px; --s-2: 6px; --s-3: 8px; --s-4: 10px; --s-5: 12px; --s-6: 14px; --s-7: 16px;
+  --panel-pad: 16px 14px;
+  --touch: 44px;            /* minimum hit area */
+  --btn-h: 46px;            /* standard button */
+  --btn-h-lg: 52px;         /* primary and dropdown headers */
+
+  /* Effects */
+  --frame-shadow: inset 0 0 0 2px var(--panel), inset 0 0 0 3px var(--copper-dim), 0 4px 0 #000a;
+  --glow-box: 0 0 12px #e9b75f33;
+  --glow-sprite: drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 8px var(--gold));
+  --glow-sprite-ok: drop-shadow(0 0 2px var(--moss)) drop-shadow(0 0 6px var(--moss));
+}
+
+/* Standard font setting: put .std on <html> */
+.std { --font-display: var(--font-display-std); --font-body: var(--font-body-std); }
+.std h1, .std h2, .std h3, .std .display { font-weight: 600; }
+
+img.sprite { image-rendering: pixelated; object-fit: contain; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rainbow { animation: none !important; color: var(--gold) !important; background: none !important; }
+}
