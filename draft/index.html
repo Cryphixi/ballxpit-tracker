@@ -3,89 +3,65 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ball x Pit Tracker</title>
+<meta name="description" content="Fan-made BALL x PIT run companion: build coach, Fusion Reactor helper, run log and every ball, passive and evolution through Risen Ballbylon.">
+<!-- theme-color and the manifest need a literal color; both use --bar from design-system/tokens.css -->
 <meta name="theme-color" content="#140f11">
-<title>BALL x PIT Tracker (draft)</title>
-<meta name="description" content="Fan-made BALL x PIT run companion: live build coach, run log, and every ball, passive, and evolution through Risen Ballbylon.">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BxP Tracker">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+  /* Apply the font setting before first paint so nothing flashes. */
+  try { var s = JSON.parse(localStorage.getItem("bxp-settings-v1")) || {}; if (s.font === "std") document.documentElement.classList.add("std"); } catch (e) {}
+</script>
+<link rel="stylesheet" href="../design-system/tokens.css">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <header class="top">
+    <a class="brand" href="#run"><h1>Ball x Pit Tracker</h1><span class="sub" id="top-sub">Run companion</span></a>
+    <div class="pills" id="top-pills"></div>
+  </header>
 
-<header class="top">
-  <h1>Ball x Pit Tracker<small>Run companion &middot; draft</small></h1>
-  <button class="chip px" id="dlc-chip" data-act="toggle-dlc" aria-pressed="true">Ballbylon on</button>
-</header>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#run" data-tab="run">Run<span class="live" id="run-live" hidden></span></a>
+    <a href="#codex" data-tab="codex">Codex</a>
+    <a href="#team" data-tab="team">Team</a>
+    <a href="#log" data-tab="log">Log</a>
+  </nav>
 
-<main>
-  <section class="view active" id="view-run" aria-label="Run"></section>
-  <section class="view" id="view-codex" aria-label="Codex"></section>
-  <section class="view" id="view-team" aria-label="Team"></section>
-  <section class="view" id="view-log" aria-label="Log"></section>
-  <footer class="foot">
-    <button class="press ghost" data-act="credits">Credits</button>
-    <p class="made">Made by <a href="https://cryphixi.github.io" target="_blank" rel="noopener">Allena Oglivie</a> out of a mid-run necessity.
-      Visit my <a href="https://cryphixi.github.io" target="_blank" rel="noopener">portfolio</a>.</p>
-    <p>BALL x PIT by Kenny Sun and Friends, published by Devolver Digital. Run tracker inspired by
-      <a href="https://github.com/yjay18/ballxpit-run-tracker" target="_blank" rel="noopener">Pit Crew</a>. Data from
-      <a href="https://ballxpit.wiki.gg" target="_blank" rel="noopener">ballxpit.wiki.gg</a>.</p>
-    <p class="fine">Unofficial fan project, not affiliated with or endorsed by the developer or publisher. Game art belongs to its owners and will be removed on request.</p>
-  </footer>
-</main>
-
-<nav class="tabs" aria-label="Sections">
-  <button data-tab="run" class="on" aria-label="Run">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><circle cx="12" cy="13" r="7"/><path d="M12 6V2M9 2h6M12 13l3-3"/></svg>
-    <span class="px">Run</span><span class="dot" id="run-dot" hidden></span>
-  </button>
-  <button data-tab="codex" aria-label="Codex">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M4 4h7v16H4zM13 4h7v16h-7zM7 8h1M16 8h1"/></svg>
-    <span class="px">Codex</span>
-  </button>
-  <button data-tab="team" aria-label="Team">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 20c0-3 2-5 5-5s5 2 5 5M11 20c0-3 2-5 5-5s5 2 5 5"/></svg>
-    <span class="px">Team</span>
-  </button>
-  <button data-tab="log" aria-label="Log">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/></svg>
-    <span class="px">Log</span>
-  </button>
-</nav>
-
-<div class="scrim" id="scrim"></div>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="grab"></div><div id="sheet-body"></div></div>
-<div class="credits" id="credits" hidden>
-  <div class="credits-card" role="dialog" aria-modal="true" aria-labelledby="credits-title">
-    <h2 id="credits-title">Credits</h2>
-    <div class="rule"></div>
-
-    <h3>Created by</h3>
-    <p class="name">Allena Oglivie</p>
-    <p class="story">This app came out of necessity. I kept a wiki tab open mid-run and kept losing track of what I owned and what I was chasing,
-      so I built the tool I needed: every ball, passive and evolution in one place, open on my phone while I play.</p>
-    <a class="press gold link" href="https://cryphixi.github.io" target="_blank" rel="noopener">Visit my site</a>
-
-    <h3>The game</h3>
-    <p class="name">BALL x PIT</p>
-    <p class="note">Developed by Kenny Sun and Friends, published by Devolver Digital.
-      All game names, item art and characters belong to them. <a href="https://www.ballxpit.com" target="_blank" rel="noopener">ballxpit.com</a></p>
-
-    <h3>Run tracker inspiration</h3>
-    <p class="name">Pit Crew</p>
-    <p class="note">by yjay18, the sole inspiration for the Run tab.
-      <a href="https://github.com/yjay18/ballxpit-run-tracker" target="_blank" rel="noopener">View on GitHub</a></p>
-
-    <h3>Data and type</h3>
-    <p class="note"><a href="https://ballxpit.wiki.gg" target="_blank" rel="noopener">ballxpit.wiki.gg</a> and its editors. Risen Ballbylon launch guides from GameRant, Treyex Gaming and ballxpitguides.wiki. Community combos from Dexerto. Risen Ballbylon sprites extracted from the game files by <a href="https://github.com/tomaskir/ball-x-pit-companion" target="_blank" rel="noopener">Tomas Kirnak</a>.</p>
-    <p class="note">Jacquard 12 and Pixelify Sans, SIL Open Font License.</p>
-
-    <button class="press ghost" style="width:100%;margin-top:20px" data-act="credits-close">Close</button>
-  </div>
+  <main id="main" tabindex="-1">
+    <div id="screen" class="screen"></div>
+    <footer class="foot">
+      <p>Made by <a href="https://cryphixi.github.io" target="_blank" rel="noopener">Allena Oglivie</a> out of a mid-run necessity. <a href="#log/credits">Credits</a></p>
+      <p>Unofficial fan project, not affiliated with or endorsed by the developer or publisher. Game art belongs to its owners and will be removed on request.</p>
+    </footer>
+  </main>
 </div>
 
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="../data/game-data.js"></script>
 <script src="../data/ballbylon.js"></script>
 <script src="coach.js"></script>
-<script src="app.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/core.js"></script>
+<script src="js/mod.js"></script>
+<script src="js/view-run.js"></script>
+<script src="js/view-plan.js"></script>
+<script src="js/view-reactor.js"></script>
+<script src="js/view-codex.js"></script>
+<script src="js/view-team.js"></script>
+<script src="js/view-log.js"></script>
+<script src="js/boot.js"></script>
 </body>
 </html>
