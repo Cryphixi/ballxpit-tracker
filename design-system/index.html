@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ball x Pit Tracker design system</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:var(--fs-body)}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 24px 64px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--font-display);font-weight:400;color:var(--title);margin:0}
+h1{font-size:56px;line-height:1}h2{font-size:36px}h3{font-size:24px}
+p{margin:0}
+.lead{color:var(--muted);font-size:var(--fs-sm);max-width:720px;line-height:1.45}
+.fr{background:var(--panel);border:2px solid var(--copper);box-shadow:var(--frame-shadow);padding:20px 18px;display:flex;flex-direction:column;gap:14px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:820px){.g3,.g4,.g6{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:1fr}}
+.sw{display:flex;flex-direction:column;gap:6px;font-size:var(--fs-xs);color:var(--muted)}
+.sw i{display:block;height:56px;border:1px solid var(--copper-dim)}
+.sw b{color:var(--title);font-weight:600;font-size:var(--fs-sm)}
+.label{font-size:var(--fs-2xs);color:var(--faint);letter-spacing:1px;text-transform:uppercase}
+.card{background:var(--card);border:1px solid var(--copper-dim);padding:10px 12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:var(--btn-h);padding:8px 14px;font-family:inherit;font-size:var(--fs-body);background:var(--card);border:1px solid var(--copper);color:var(--title)}
+.btn.primary{background:var(--sel-bg);border-color:var(--gold);color:var(--gold);box-shadow:var(--glow-box);min-height:var(--btn-h-lg)}
+.btn.quiet{border-color:var(--copper-dim);color:var(--muted)}
+.btn.off{border-color:var(--copper-dim);color:var(--faint);box-shadow:none;background:var(--card)}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 4px 8px;background:var(--card);border:1px solid var(--copper-dim);text-align:center}
+.tile.on{background:var(--sel-bg);border:2px solid var(--gold)}
+.tile.on img{filter:var(--glow-sprite)}
+.tile .pw{position:absolute;top:4px;right:6px;font-size:var(--fs-2xs);font-weight:700;color:var(--number)}
+.tile .nm{font-size:var(--fs-xs);color:var(--title);font-weight:600}
+.info{position:absolute;top:-7px;left:-7px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold);color:var(--bar);border:1px solid var(--gold)}
+.badge{font-size:var(--fs-2xs);padding:2px 5px;border:1px solid currentColor}
+.note{padding:8px 10px;font-size:var(--fs-xs);line-height:1.4}
+.note.gold{background:var(--sel-bg);border:1px solid var(--gold);color:var(--text)}
+.note.warn{background:var(--danger-bg);border:1px solid var(--warn-line);color:var(--warn-text)}
+.note.ok{background:var(--ok-bg);border:1px solid var(--moss-dim);color:var(--muted)}
+.dd{display:flex;align-items:center;gap:10px;min-height:var(--btn-h-lg);padding:8px 12px;background:var(--card);border:1px solid var(--copper)}
+.dd span.t{font-family:var(--font-display);font-size:26px;color:var(--title);flex:1}
+.chev{width:26px;height:26px;display:flex;align-items:center;justify-content:center;background:var(--bar);border:1px solid var(--copper);color:var(--gold)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button{min-height:var(--touch);font-family:inherit;font-size:var(--fs-sm);background:var(--card);border:1px solid var(--copper-dim);color:var(--text)}
+.seg button[aria-pressed=true]{background:var(--sel-bg);border-color:var(--gold);color:var(--gold)}
+.bar{height:6px;background:var(--bar);border:1px solid var(--copper-dim)}.bar>i{display:block;height:100%}
+.tree{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px;background:var(--bar);border:1px solid var(--gold);box-shadow:0 0 14px #e9b75f22}
+.tree .row{display:flex;gap:14px;align-items:flex-end}
+.tree .col{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:var(--fs-2xs)}
+.arrow{color:var(--copper);font-size:11px;line-height:1}
+.nav{display:flex;background:var(--bar);border-top:2px solid var(--copper)}
+.nav a{flex:1;display:flex;align-items:center;justify-content:center;min-height:54px;font-size:var(--fs-sm);color:var(--faint);text-decoration:none}
+.nav a[aria-current]{color:var(--title);box-shadow:inset 0 -2px 0 var(--link)}
+.rainbow{background:linear-gradient(90deg,#ff6b6b,#ffd93d,#6bff95,#6bc5ff,#c56bff,#ff6b6b);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rb 3s linear infinite;font-weight:700}
+@keyframes rb{to{background-position:200% 0}}
+.do{border-left:0;padding:10px 12px;background:var(--card);border:1px solid var(--moss-dim);font-size:var(--fs-sm)}
+.dont{padding:10px 12px;background:var(--card);border:1px solid var(--warn-line);font-size:var(--fs-sm)}
+.do b{color:var(--moss)}.dont b{color:var(--warn-text)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--gold)}
+.switch{flex:none;width:44px;height:24px;display:flex;align-items:center;justify-content:flex-end;padding:2px;box-sizing:border-box;background:var(--sel-bg);border:1px solid var(--gold)}.switch i{width:18px;height:18px;background:var(--gold)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header style="display:flex;flex-direction:column;gap:8px">
+<span class="label">Design system v1 for Claude Code</span>
+<h1>Ball x Pit Tracker</h1>
+<p class="lead">A run companion styled after the game's own menus: dark plum panels, copper frames, pixel type and the game's real sprites. This sheet is the visual reference. Exact values live in <code>tokens.css</code>, and the rules are in <code>DESIGN-SYSTEM.md</code>.</p>
+</header>
+
+<section class="fr">
+<h2>Color</h2>
+<span class="label">Surfaces</span>
+<div class="grid g6">
+<div class="sw"><i style="background:var(--bg)"></i><b>bg</b>#0c0a0b page</div>
+<div class="sw"><i style="background:var(--bar)"></i><b>bar</b>#140f11 header, nav, wells</div>
+<div class="sw"><i style="background:var(--card)"></i><b>card</b>#1f171b cards, tiles</div>
+<div class="sw"><i style="background:var(--panel)"></i><b>panel</b>#2a1f25 main frame</div>
+<div class="sw"><i style="background:var(--sel-bg)"></i><b>sel-bg</b>#2a1d14 selected</div>
+<div class="sw"><i style="background:var(--ok-bg)"></i><b>ok-bg</b>#1b2414 connected</div>
+</div>
+<span class="label">Lines and text</span>
+<div class="grid g6">
+<div class="sw"><i style="background:var(--copper)"></i><b>copper</b>#a8693f frames</div>
+<div class="sw"><i style="background:var(--copper-dim)"></i><b>copper-dim</b>#5e3a25 resting</div>
+<div class="sw"><i style="background:var(--title)"></i><b>title</b>#f2c2c0 names</div>
+<div class="sw"><i style="background:var(--text)"></i><b>text</b>#eddcd5 body</div>
+<div class="sw"><i style="background:var(--muted)"></i><b>muted</b>#b9a19d support</div>
+<div class="sw"><i style="background:var(--link)"></i><b>link</b>#d39a63</div>
+</div>
+<span class="label">Signals: each color means one thing</span>
+<div class="grid g6">
+<div class="sw"><i style="background:var(--gold)"></i><b>gold</b>selected, best, primary</div>
+<div class="sw"><i style="background:var(--moss)"></i><b>moss</b>owned, success, mod on</div>
+<div class="sw"><i style="background:var(--rose)"></i><b>rose</b>route, second bars</div>
+<div class="sw"><i style="background:var(--warn-text)"></i><b>warn-text</b>check this</div>
+<div class="sw"><i style="background:var(--number)"></i><b>number</b>power and damage</div>
+<div class="sw"><i style="background:linear-gradient(90deg,#ff6b6b,#ffd93d,#6bff95,#6bc5ff,#c56bff)"></i><b>rainbow</b>top power only</div>
+</div>
+</section>
+
+<section class="fr">
+<h2>Type</h2>
+<div class="grid g2">
+<div class="card" style="display:flex;flex-direction:column;gap:8px">
+<span class="label">Pixel (default)</span>
+<span style="font-family:var(--font-display);font-size:32px;color:var(--title)">Fusion Reactor</span>
+<span style="font-family:var(--font-display);font-size:24px;color:var(--title)">Balls by Tiers</span>
+<span>Body 15. Pixelify Sans for text, buttons and labels.</span>
+<span style="font-size:var(--fs-sm);color:var(--muted)">Small 13 for descriptions. Never below 10.</span>
+</div>
+<div class="card std" style="display:flex;flex-direction:column;gap:8px">
+<span class="label">Standard (accessibility setting)</span>
+<span style="font-family:var(--font-display-std);font-weight:600;font-size:28px;color:var(--title)">Fusion Reactor</span>
+<span style="font-family:var(--font-display-std);font-weight:600;font-size:22px;color:var(--title)">Balls by Tiers</span>
+<span style="font-family:var(--font-body-std)">Body 15 in the system font. Swapped by one class on the root.</span>
+<span style="font-family:var(--font-body-std);font-size:var(--fs-sm);color:var(--muted)">Sprites stay pixel art in both settings.</span>
+</div>
+</div>
+<div class="grid g4" style="font-size:var(--fs-xs);color:var(--muted)">
+<span><b style="color:var(--title)">h2 32</b> screen title</span><span><b style="color:var(--title)">h3 22 to 26</b> section, dropdown</span><span><b style="color:var(--title)">15</b> body, buttons</span><span><b style="color:var(--title)">13 / 12 / 11 / 10</b> support, notes, badges, tile names</span>
+</div>
+</section>
+
+<section class="fr">
+<h2>Buttons and controls</h2>
+<div class="grid g4">
+<button class="btn primary">Use this path</button>
+<button class="btn">Pick my own balls</button>
+<button class="btn quiet">Back</button>
+<button class="btn off" aria-disabled="true">Save run</button>
+</div>
+<p class="lead">Gold primary appears once per screen and only lights up when its action is possible. Secondary is copper, Back is quiet, disabled is plain with faint text and says why nearby.</p>
+<div class="grid g2">
+<div class="dd"><span class="t">Status Effects</span><span style="font-size:12px;color:var(--moss)">12 effects</span><span class="chev"><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4l4 4 4-4"/></svg></span></div>
+<div class="seg"><button aria-pressed="false">Base (25)</button><button aria-pressed="false">Tier 1 (76)</button><button aria-pressed="true">Tier 2 (13)</button></div>
+</div>
+<div class="grid g2">
+<div class="card" style="display:flex;align-items:center;gap:10px"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-size:14px;color:var(--title)">I own Risen Ballbylon</b><span style="font-size:11px;color:var(--muted)">Switch: copper track, gold knob when on</span></span><span class="switch"><i></i></span></div>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)">Input<input value="48,210" style="min-height:44px;padding:6px 10px;font-family:inherit;font-size:15px;font-weight:700;color:#fff;background:var(--bg);border:1px solid var(--copper)"></label>
+</div>
+</section>
+
+<section class="fr">
+<h2>Tiles and selection</h2>
+<div class="grid g6">
+<div class="tile"><span class="pw">960</span><img class="sprite" src="../img/balls/nuclear-bomb.png" width="40" height="40" alt=""><span class="nm">Nuclear Bomb</span></div>
+<div class="tile on"><span class="pw">130</span><button class="info" aria-label="Recipe tree"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4.5M8 4.5v.5"/></svg></button><img class="sprite" src="../img/balls/satan.png" width="40" height="40" alt=""><span class="nm">Satan</span></div>
+<div class="tile"><img class="sprite" src="../img/balls/burn.png" width="40" height="40" alt="" style="filter:var(--glow-sprite-ok)"><span class="nm">Burn</span><span style="font-size:10px;color:var(--moss)">owned</span></div>
+<div class="tile"><img class="sprite" src="../img/balls/freeze.png" width="40" height="40" alt=""><span class="nm">Freeze</span><span class="badge" style="color:var(--gold)">Best</span></div>
+<div class="tile on"><img class="sprite" src="../img/characters/the-warrior.png" width="40" height="40" alt=""><span class="nm">Warrior</span></div>
+<div class="tile"><span class="badge" style="position:absolute;top:3px;right:3px;font-size:9px;color:var(--gold);border-color:var(--copper)">DLC</span><img class="sprite" src="../img/characters/the-potager.png" width="40" height="40" alt=""><span class="nm">Potager</span></div>
+</div>
+<div class="grid g3">
+<div class="do"><b>Do</b> show selection three ways at once: gold border, gold sprite glow that hugs the sprite's shape, and aria-pressed.</div>
+<div class="do"><b>Do</b> use the game's real sprites, pixelated. Every icon is a ball, passive or hunter sprite.</div>
+<div class="dont"><b>Don't</b> draw new icons or use emoji. If a sprite is missing, show initials on a colored square.</div>
+</div>
+</section>
+
+<section class="fr">
+<h2>Recipe tree and path</h2>
+<div class="grid g2">
+<div class="tree">
+<span style="font-size:12px;color:var(--muted);align-self:flex-start">Recipe tree</span>
+<div class="row">
+<div class="col"><div style="display:flex;gap:4px"><img class="sprite" src="../img/balls/charm.png" width="22" height="22" alt=""><img class="sprite" src="../img/balls/dark.png" width="22" height="22" alt=""></div><span class="arrow">v</span><img class="sprite" src="../img/balls/incubus.png" width="36" height="36" alt=""><span>Incubus</span></div>
+<div class="col"><div style="display:flex;gap:4px"><img class="sprite" src="../img/balls/charm.png" width="22" height="22" alt=""><img class="sprite" src="../img/balls/vampire.png" width="22" height="22" alt=""></div><span class="arrow">v</span><img class="sprite" src="../img/balls/succubus.png" width="36" height="36" alt=""><span>Succubus</span></div>
+</div>
+<span class="arrow">v</span>
+<img class="sprite" src="../img/balls/satan.png" width="52" height="52" alt="" style="filter:var(--glow-sprite)">
+<span style="font-family:var(--font-display);font-size:24px;color:var(--title)">Satan</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div class="card" style="display:flex;align-items:baseline;gap:8px"><h3 style="flex:1">Your path</h3><span style="font-size:12px;color:var(--muted)">est. power</span><b class="rainbow" style="font-size:22px">1,205</b></div>
+<div class="grid g3">
+<div class="card" style="display:flex;flex-direction:column;align-items:center;gap:4px;border-color:var(--gold)"><div style="display:flex;width:100%;font-size:11px"><span style="flex:1;color:var(--gold)">#1</span><b style="color:#fff">960</b></div><img class="sprite" src="../img/balls/nuclear-bomb.png" width="36" height="36" alt="" style="filter:var(--glow-sprite)"><span style="font-size:11px;color:var(--title)">Nuclear Bomb</span><div class="bar" style="width:100%"><i style="width:100%;background:var(--gold)"></i></div></div>
+<div class="card" style="display:flex;flex-direction:column;align-items:center;gap:4px"><div style="display:flex;width:100%;font-size:11px"><span style="flex:1;color:var(--gold)">#2</span><b style="color:#fff">130</b></div><img class="sprite" src="../img/balls/satan.png" width="36" height="36" alt=""><span style="font-size:11px;color:var(--title)">Satan</span><div class="bar" style="width:100%"><i style="width:14%;background:var(--rose)"></i></div></div>
+<div class="card" style="display:flex;flex-direction:column;align-items:center;gap:4px;opacity:.85;border-color:var(--line-off)"><div style="display:flex;width:100%;font-size:11px"><span style="flex:1;color:var(--gold)">#3</span><b style="color:#fff">60</b></div><img class="sprite" src="../img/balls/incubus.png" width="36" height="36" alt=""><span style="font-size:11px;color:var(--title)">Incubus</span><span style="font-size:9px;color:var(--warn-text);text-align:center">Move before Satan</span></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="fr">
+<h2>Notices</h2>
+<div class="grid g3">
+<div class="note gold">Magma uses your Burn, so pick up Burn again for this step.</div>
+<div class="note warn">Every ball needs a damage number to save. Use 0 if it did nothing.</div>
+<div class="note ok"><b style="color:var(--moss)">Mod connected.</b> Balls, passives and levels update from the game.</div>
+</div>
+<p class="lead">Notices are full borders, never a side stripe. Gold explains a plan, rose asks the player to check something, moss confirms. Each notice says what to do next.</p>
+</section>
+
+<section class="fr">
+<h2>Layout</h2>
+<div class="grid g3">
+<div class="card" style="font-size:var(--fs-sm);line-height:1.5"><b style="color:var(--title)">Phone first.</b> 390 wide. Header, one framed panel, bottom nav. Panel margin 8 12, padding 16 14, gap 12.</div>
+<div class="card" style="font-size:var(--fs-sm);line-height:1.5"><b style="color:var(--title)">Tablet and laptop.</b> Two columns from 820: current run on the left, coach and trees on the right. The recipe tree sits next to tiles, so the info button is not needed.</div>
+<div class="card" style="font-size:var(--fs-sm);line-height:1.5"><b style="color:var(--title)">Touch.</b> Every control is at least 44 tall. Grids are 3 or 4 across on phone. Lists open under the row that opened them.</div>
+</div>
+<div class="nav"><a href="#">Run</a><a href="#">Codex</a><a href="#">Team</a><a href="#" aria-current="page">Log</a></div>
+</section>
+
+</div>
+</body>
+</html>
