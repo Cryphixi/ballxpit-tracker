@@ -150,9 +150,10 @@ select.input { color: var(--text); font-weight: 400; }
 .spr {
   --sz: 40px; position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
   width: var(--sz); height: var(--sz); font-size: calc(var(--sz) * .34); font-weight: 700; color: var(--text);
-  background: var(--c); overflow: hidden; vertical-align: middle;
+  color: transparent; overflow: hidden; vertical-align: middle;
 }
-.spr.ok { background: none; color: transparent; }
+/* initials on a tint only when the sprite file is missing */
+.spr.miss { background: var(--c); color: var(--text); }
 .spr img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .spr.xs { --sz: 20px; }
 .spr.sm { --sz: 26px; }
@@ -408,3 +409,18 @@ select.input { color: var(--text); font-weight: 400; }
 .reactor-btn > span:last-child { display: flex; flex-direction: column; gap: 2px; }
 .reactor-btn b { font-size: var(--fs-body); font-weight: 700; }
 .reactor-btn small { color: var(--muted); font-size: var(--fs-xs); }
+
+/* ------------------------------------------------------------------ phase 2 additions */
+.slot.owned { border-color: var(--moss-dim); }
+.item .reuse { display: block; margin-top: var(--s-2); }
+/* four-across tiles on a phone: smaller names so whole words fit */
+@media (max-width: 519.98px) { .tiles.g4 .tile { padding-inline: 2px; } .tiles.g4 .tile .nm { font-size: var(--fs-2xs); } }
+.card.dmg-row { display: flex; flex-direction: row; align-items: center; gap: var(--s-3); }
+.card.dmg-row.warn { background: var(--danger-bg); border-color: var(--warn-line); }
+.dmg-row .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dmg-row .nm { color: var(--title); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.dmg-row .field.dmg { flex: 0 0 auto; width: clamp(96px, 34%, 160px); font-size: var(--fs-2xs); }
+.warn-text { color: var(--warn-text); font-size: var(--fs-2xs); }
+.warn-text:empty { display: none; }
+.shot-row { display: flex; gap: var(--s-5); align-items: center; }
+.shot-row img { width: 120px; flex: none; border: 1px solid var(--copper-dim); }
