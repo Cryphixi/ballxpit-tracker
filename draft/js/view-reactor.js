@@ -55,7 +55,7 @@ A.view("reactor", {
       </section></div>
       <div class="col side"><section class="fr">
         ${evoRest.length ? `<span class="label">Other evolutions</span>${evoRest.map(e=>evoCard(e,false)).join("")}` : ""}
-        ${fuseRest.length ? `<span class="label">Fusions</span>${fuseRest.map(f=>fuseCard(f,false)).join("")}` : (b.kind === "fuse" ? "" : noFuse)}
+        ${fuseRest.length ? `<span class="label">Fusions</span>${fuseRest.map(f=>fuseCard(f,false)).join("")}` : (b.kind === "fuse" ? "" : `<span class="label">Fusions</span>${noFuse}`)}
         ${b.kind !== "fission" ? `<span class="label">Or</span>${fissionCard(false)}` : ""}
         ${!o.evolve.length && !o.fuse.length ? `<p class="small">Nothing is at level 3 yet, so the reactor can only offer Fission.</p>` : ""}
       </section></div></div></div>`;
