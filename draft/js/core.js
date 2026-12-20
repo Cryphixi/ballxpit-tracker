@@ -53,7 +53,8 @@ S.learned = load(K.learned, {}); if(typeof S.learned !== "object" || Array.isArr
 
 /* Team: stored as slugs (live site format). Older drafts stored names, so accept both. */
 function teamFromStore(){
-  const raw = load(K.team, [null,null]);
+  // first visit: start with the game's default hunter, The Warrior (edge 1)
+  const raw = load(K.team, "missing") === "missing" ? ["the-warrior", null] : load(K.team, [null,null]);
   const arr = Array.isArray(raw) ? raw.slice(0,2) : [null,null];
   while(arr.length < 2) arr.push(null);
   return arr.map(v => { if(!v) return null; if(CHAR_BY_SLUG[v]) return CHAR_BY_SLUG[v].name; if(ITEMS[v] && ITEMS[v].kind === "char") return v; return null; });
@@ -117,12 +118,12 @@ A.ICON = {
   lightning:"balls/lightning", control:"balls/charm", radiation:"balls/radiation-beam", sustain:"balls/vampire",
   summon:"balls/brood-mother", execute:"balls/reaper", reactor:"balls/elemental"
 };
-A.icon = (key, cls = "") => `<span class="spr ok ${cls}" aria-hidden="true"><img src="${A.IMG}${A.ICON[key]}.png" alt="" loading="lazy"></span>`;
+A.icon = (key, cls = "") => `<span class="spr ${cls}" aria-hidden="true"><img src="${A.IMG}${A.ICON[key]}.png" alt="" loading="lazy"></span>`;
 /* spr(name, cls, run): sprite with initials fallback on a tinted square. Fused balls show both halves. */
 A.spr = (name, cls = "", run = S.run) => {
   const parts = A.fusedParts(name, run) || (/ x /.test(name) && name.split(" x ").every(p => ITEMS[p]) ? name.split(" x ") : null);
   if(parts) return `<span class="spr fused ${cls}" aria-hidden="true">${parts.map(p=>`<img src="${A.spritePath(p)}" alt="" loading="lazy">`).join("")}</span>`;
-  return `<span class="spr ${cls}" style="--c:hsl(${hue(name)} 40% 30%)" aria-hidden="true">${esc(initials(name))}<img src="${A.spritePath(name)}" alt="" loading="lazy" onload="this.parentElement.classList.add('ok')" onerror="this.remove()"></span>`;
+  return `<span class="spr ${cls}" style="--c:hsl(${hue(name)} 40% 30%)" aria-hidden="true">${esc(initials(name))}<img src="${A.spritePath(name)}" alt="" loading="lazy" onerror="this.parentElement.classList.add('miss');this.remove()"></span>`;
 };
 A.pips = (l, max) => { let h = `<span class="pips" role="img" aria-label="Level ${l} of ${max}">`; for(let i=1;i<=max;i++) h += `<i class="${i<=l?"on":""}"></i>`; return h + "</span>"; };
 A.dlcBadge = x => A.isDLC(x) ? `<span class="badge dlc">DLC</span>` : "";
@@ -143,7 +144,7 @@ function treeNode(name, ctx, depth){
   const href = `#codex/${encodeURIComponent(name)}`;
   const size = depth === 0 ? "lg" : ctx.small || depth > 1 ? "sm" : "md";
   if(!r || depth > 4){
-    return `<a class="tleaf ${st}" href="${href}" title="${esc(name)}">${A.spr(name, size)}${label}${ctx.own[name]?`<i class="lv">lvl ${ctx.own[name]}</i>`:""}</a>`;
+    return `<a class="tleaf ${st}" href="${href}" title="${esc(name)}">${A.spr(name, size)}${label}${ctx.own[name]?`<i class="lv">${ctx.own[name] >= 3 ? "lvl 3" : `${ctx.own[name]}/3`}</i>`:""}</a>`;
   }
   const kids = r.slots.map(sl => {
     const opt = chooseOpt(sl, ctx.have), alts = sl.filter(o=>o!==opt);
@@ -273,7 +274,7 @@ A.applyFont = () => { document.documentElement.classList.toggle("std", S.setting
 /* ============================================================ global events */
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-act]"); if(!el) return;
-  if(el.getAttribute("aria-disabled") === "true"){ e.preventDefault(); return; }
+  if(el.getAttribute("aria-disabled") === "true"){ e.preventDefault(); if(el.dataset.why) A.toast(el.dataset.why); return; } // disabled with a reason: say why
   const fn = A.ACT[el.dataset.act]; if(!fn) return;
   e.preventDefault();
   fn(el, e);
