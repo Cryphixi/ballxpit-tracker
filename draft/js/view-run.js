@@ -4,7 +4,7 @@
 const A = window.APP, S = A.S, D = A.D, C = window.COACH, ITEMS = A.ITEMS, esc = A.esc;
 
 /* ------------------------------------------------------------ recommender weights (easy to tune) */
-const W = A.W = { goal:90, goalLevel:45, focus:30, crowd:-35, completes:100, readyNow:120, starts:40, charPas:30, feeds:20, nearReady:10, plainLevel:8, slotsFull:-50, wonBefore:15 };
+const W = A.W = { goal:90, goalLevel:60, focus:30, crowd:-35, completes:100, readyNow:120, starts:40, charPas:30, feeds:20, nearReady:10, plainLevel:8, slotsFull:-50, wonBefore:15 };
 
 A.evolutionsReady = (run = S.run) => {
   if(!run) return [];
@@ -18,6 +18,7 @@ A.pathLabel = f => {
   if(f.mode === "damage") return "most damage";
   if(f.mode === "effect") return C.EFFECT[f.key] ? C.EFFECT[f.key].short.toLowerCase() : "effect";
   if(f.mode === "element") return f.key + " element";
+  if(f.starter) return "from your team";
   return "custom build";
 };
 
@@ -29,6 +30,9 @@ A.scorePick = (name, run = S.run) => {
   const recHit = (v, t) => { feeds++; if(!bestRec || v > bestRec[0]) bestRec = [v, t]; };
   A.RECIPES.filter(A.on).forEach(r => {
     const idx = r.slots.findIndex(sl => sl.includes(name)); if(idx < 0) return;
+    // another ball you own already fills this slot, or you already made it: taking this one unlocks nothing new
+    if(!lvlNow && r.slots[idx].some(o => o !== name && own[o])) return;
+    if(own[r.name]) return;
     const others = r.slots.filter((_,i)=>i!==idx);
     const otherLv = others.map(sl => Math.max(0, ...sl.map(o=>own[o]||0)));
     if(otherLv.every(l=>l>0)){
@@ -50,7 +54,7 @@ A.scorePick = (name, run = S.run) => {
     const wgt = (run.pgoals||[]).includes(g) ? 0.6 : 1 - 0.2*Math.min(i,3);
     const via = need.steps.length > 1 ? ` (via ${need.steps.slice(0,-1).join(", ")})` : "";
     if(!lvlNow){ const v = Math.round(W.goal*wgt); s += v; reasons.push([v, `Route: needed for ${g}${via}`]); }
-    else if(lvlNow < 3){ const v = Math.round(W.goalLevel*wgt); s += v; reasons.push([v, `Route: get to lvl 3 for ${g}`]); }
+    else if(lvlNow < 3){ const v = Math.round(W.goalLevel*wgt); s += v; reasons.push([v, run.focus && run.focus.starter && i === 0 ? `Route: levels a starter, ${g} gets closer` : `Route: get to lvl 3 for ${g}`]); }
   });
   const f = run.focus;
   if(f && f.mode !== "custom" && !lvlNow){
@@ -80,9 +84,24 @@ A.scorePick = (name, run = S.run) => {
   const wins = S.runs.filter(r=>r.result==="win" && (r.chars||r.hunters||[]).some(c=>run.chars.includes(c)) && (r.made||[]).some(m=>A.RECIPES.find(x=>x.name===m && x.slots.some(sl=>sl.includes(name)))));
   if(wins.length){ s += W.wonBefore; reasons.push([W.wonBefore, `Part of ${wins.length} winning run${wins.length>1?"s":""} with this team`]); }
   reasons.sort((a,b)=>b[0]-a[0]);
+  // a recipe this pick unlocks needs a ball a route goal will use up first: say so (handoff edge 7)
+  let reuse = "";
+  if(!lvlNow && A.isBallKind(it.kind)){
+    const goalUses = new Map();
+    (run.goals||[]).forEach(g => { if(own[g]) return; C.chainNeeds(g, ownSet).bases.forEach(b => { if(own[b] && !goalUses.has(b)) goalUses.set(b, g); }); });
+    A.RECIPES.filter(A.on).some(r => {
+      if((run.goals||[]).includes(r.name)) return false;
+      const idx = r.slots.findIndex(sl => sl.includes(name)); if(idx < 0) return false;
+      const used = r.slots.filter((_,i)=>i!==idx).map(sl => sl.find(o=>goalUses.has(o))).find(Boolean);
+      if(used && r.slots.every((sl,i)=>i===idx || sl.some(o=>own[o]))){ reuse = `${goalUses.get(used)} uses your ${used}, so ${r.name} needs ${used} again later.`; return true; }
+      return false;
+    });
+  }
+  if(reuse && bestRec && bestRec[0] > W.starts){ s -= bestRec[0] - W.starts; bestRec[0] = W.starts; reasons.sort((a,b)=>b[0]-a[0]); }
   const route = reasons.find(r=>r[1].startsWith("Route:")), other = reasons.find(r=>!r[1].startsWith("Route:") && r[0] > 0);
-  const why = route ? route[1] + (other ? ". " + other[1] : "") : reasons.length ? reasons[0][1] : "No synergy with your build yet";
-  return { name, s, why, lvlNow, onRoute: !!route };
+  const plain = A.isBallKind(it.kind) ? "Nothing in your route uses it. It would hold a slot for the rest of the run." : "Nothing in your route uses it yet.";
+  const why = route ? route[1] + (other ? ". " + other[1] : "") : reasons.length ? reasons[0][1] : plain;
+  return { name, s, why, lvlNow, onRoute: !!route, reuse };
 };
 
 A.goalStatus = (g, run = S.run) => {
@@ -103,7 +122,7 @@ function slotGrid(list, cap, kind){
   let h = `<div class="slots">`;
   for(let i=0; i<Math.max(cap, list.length); i++){
     const x = list[i];
-    if(x) h += `<button class="slot filled${ready.has(x.n) && x.l>=3 ? " ready":""}" type="button" data-act="slot" data-name="${esc(x.n)}" aria-label="${esc(x.n)}, level ${x.l}">${A.spr(x.n)}<span class="nm">${esc(x.n)}</span>${A.pips(x.l, A.maxLvl(x.n))}</button>`;
+    if(x) h += `<button class="slot filled${ready.has(x.n) && x.l>=3 ? " ready":" owned"}" type="button" data-act="slot" data-name="${esc(x.n)}" aria-label="${esc(x.n)}, level ${x.l}">${A.spr(x.n)}<span class="nm">${esc(x.n)}</span>${A.pips(x.l, A.maxLvl(x.n))}</button>`;
     else if(ghosts.length){ const g = ghosts.shift(); h += `<a class="slot ghost" href="#codex/${encodeURIComponent(g)}" aria-label="Route needs ${esc(g)}">${A.spr(g)}<span class="nm">${esc(g)}</span><span class="badge route">route</span></a>`; }
     else h += `<div class="slot empty">empty</div>`;
   }
@@ -115,6 +134,15 @@ function modLine(){
   if(st === "pairing") return `<div class="note plain mod-line"><span class="grow">Pairing with the mod.</span><a class="linkbtn" href="#log/mod">Open</a></div>`;
   return "";
 }
+// the first goal is the team's starter evolution and nothing has been picked yet
+function starterGoal(g){ const run = S.run; return !!(run.focus && run.focus.starter && run.goals[0] === g); }
+function starterHint(g){
+  const r = A.RECIPES.find(x=>x.name===g); if(!r) return "";
+  const own = A.ownedMap(), ins = r.slots.map(sl => sl.find(o=>own[o]) || sl[0]);
+  const ready = ins.every(n => (own[n]||0) >= 3);
+  return ready ? `${ins.join(" and ")} are level 3. Evolve them at the next Fusion Reactor; it frees a slot.`
+               : `Level ${ins.join(" and ")} to 3, then evolve them at the next Fusion Reactor. It frees a slot for your next ball.`;
+}
 function currentRunPanel(){
   const run = S.run, goals = run.goals||[], first = goals[0], lim = A.slotLimits(run.chars);
   const rest = goals.slice(1).map(g => { const st = A.goalStatus(g); return `
@@ -125,11 +153,11 @@ function currentRunPanel(){
       <button class="btn sm quiet" type="button" data-act="goal-remove" data-name="${esc(g)}" aria-label="Drop goal ${esc(g)}">Drop</button></div>`; }).join("");
   return `<section class="fr" aria-labelledby="cr-h">
     <div class="hd"><h2 id="cr-h">Current Run</h2>${run.focus?`<span class="badge best">${esc(A.pathLabel(run.focus))}</span>`:""}</div>
-    ${first ? `<div class="card"><div class="hd"><h3 style="font-size:22px">Next: ${esc(first)}</h3><button class="btn sm quiet" type="button" data-act="goal-remove" data-name="${esc(first)}">Drop</button></div>
-      <p class="small">${esc(A.goalStatus(first).text)}</p>${A.treeHTML(first)}</div>` : `<p class="lead">No goal yet. Pick a path or aim for a ball and the level-up picks steer toward it.</p>`}
+    ${first ? `<div class="card"><div class="hd"><h3 style="font-size:22px">${starterGoal(first) ? "Free starter evolution" : "Next"}: ${esc(first)}</h3><button class="btn sm quiet" type="button" data-act="goal-remove" data-name="${esc(first)}">Drop</button></div>
+      <p class="small">${esc(A.goalStatus(first).text)}</p>${A.treeHTML(first)}${starterGoal(first) ? `<p class="small">${esc(starterHint(first))}</p>` : ""}</div>` : `<p class="lead">No goal yet. Pick a path or aim for a ball and the level-up picks steer toward it.</p>`}
     ${rest ? `<div class="list">${rest}</div>` : ""}
     ${(run.pgoals||[]).length && lim.p ? `<p class="small">Passive goal: ${run.pgoals.map(esc).join(", ")}</p>` : ""}
-    <div class="btn-row"><button class="btn" type="button" data-act="aim-sheet">Aim for a ball</button><a class="btn" href="#path">${goals.length?"Change path":"Pick a path"}</a></div>
+    <div class="btn-row"><button class="btn" type="button" data-act="aim-sheet">Aim for a ball</button><a class="btn" href="#path">${goals.length?"Change goal":"Pick a path"}</a></div>
   </section>`;
 }
 function picksPanel(){
@@ -142,15 +170,15 @@ function picksPanel(){
     const lim = A.slotLimits(run.chars);
     const pool = [...A.D.baseBalls, ...(lim.p ? A.D.basePassives : [])].filter(A.on).map(x=>x.name);
     ranked = pool.map(n=>A.scorePick(n)).sort((a,b)=>b.s-a.s).slice(0,3);
-    intro = `<p class="small">Nothing offered yet. Look for these first:</p>`;
+    intro = `<p class="small">Nothing logged yet. Look for these first:</p>`;
   }
   const rows = ranked.map((p,i)=>`
     <div class="item pick${i===0&&p.s>0?" best":""}">${A.spr(p.name)}
-      <span class="info"><span class="nm">${esc(p.name)}${i===0&&p.s>0?`<span class="badge best">Best</span>`:""}${p.onRoute?`<span class="badge route">route</span>`:""}${p.lvlNow?`<span class="badge lvl">lvl ${p.lvlNow}</span>`:""}</span><span class="sub">${esc(p.why)}</span></span>
+      <span class="info"><span class="nm">${esc(p.name)}${i===0&&p.s>0?`<span class="badge best">Best</span>`:""}${p.onRoute?`<span class="badge route">route</span>`:""}${p.lvlNow?`<span class="badge lvl">lvl ${p.lvlNow}</span>`:""}</span><span class="sub">${esc(p.why)}</span>${p.reuse?`<span class="note gold reuse">${esc(p.reuse)}</span>`:""}</span>
       ${offered.length ? `<button class="btn sm${i===0&&p.s>0?" primary":" ok"}" type="button" data-act="take" data-name="${esc(p.name)}">Take</button>` : ""}
     </div>`).join("");
   return `<section class="fr" aria-labelledby="lu-h">
-    <div class="hd"><h2 id="lu-h">Level up picks</h2>${offered.length?`<button class="btn sm quiet" type="button" data-act="clear-offered">Clear</button>`:""}</div>
+    <div class="hd"><h2 id="lu-h">${run.picks.length ? "Level up picks" : "First level-up"}</h2>${offered.length?`<button class="btn sm quiet" type="button" data-act="clear-offered">Clear</button>`:`<span class="small">what did the game offer?</span>`}</div>
     ${intro}<div class="list">${rows}</div>
     <button class="btn wide ok" type="button" data-act="offer-sheet">${offered.length?"Change what was offered":"What did the game offer?"}</button>
   </section>`;
