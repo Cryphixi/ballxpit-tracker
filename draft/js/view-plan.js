@@ -7,7 +7,20 @@ const A = window.APP, S = A.S, D = A.D, C = window.COACH, R = window.RULES, ITEM
 const P = A.plan = { exclude:[], build:[], custom:[], sort:"high", effect:null, effSel:[], tier:"t2", tree:null, memTab:"freq" };
 
 /* coach power, later blended with learned damage (Phase 3 hook) */
-A.powerOf = A.powerOf || (n => C.power(n));
+/* Coach power blended with what your logged runs taught it (edge 17): w = runs / (runs + 3).
+   Your damage share for a ball is compared with your average share across logged balls, so one
+   ball that hits twice as hard as your usual ball counts as roughly twice the guess. */
+A.learnedFor = (n) => {
+  const L = S.learned[n]; if(!L || !L.runs) return null;
+  const all = Object.values(S.learned).filter(x => x && x.runs && x.avgShare > 0);
+  if(all.length < 2) return null; // nothing to compare against yet
+  const mean = all.reduce((a,x)=>a+x.avgShare,0) / all.length;
+  const ratio = Math.max(0.25, Math.min(4, L.avgShare / mean));
+  return { runs: L.runs, power: C.power(n) * ratio };
+};
+A.powerInfo = (n) => R.blendPower(C.power(n), A.learnedFor(n));
+A.powerOf = (n) => A.powerInfo(n).power;
+A.powerNote = (n) => { const p = A.powerInfo(n); return p.runs ? ` (from ${p.runs} run${p.runs>1?"s":""})` : ""; };
 A.planChars = () => S.run ? S.run.chars : A.team();
 const midRun = () => !!S.run;
 
@@ -66,8 +79,9 @@ A.view("effects", {
     const g = C.EFFECT[cur];
     return `<div class="cols"><div class="col">
       <section class="fr" aria-labelledby="eff-h">
-        <h2 id="eff-h">All Status Effects</h2>
+        <h2 id="eff-h">Focus an effect</h2>
         ${A.teamRow(A.planChars(), { size:"sm" })}
+        <p class="lead">Every status effect in the game, grouped. Tap a tile to see every ball that uses it.</p>
         <div class="tiles g3">${tiles}</div>
         <div class="btn-row"><a class="btn quiet" href="#path">Back</a>
           ${g ? `<a class="btn primary" href="#route/effect/${cur}">Next</a>` : `<a class="btn" aria-disabled="true" href="#effects">Next</a>`}</div>
@@ -269,7 +283,7 @@ A.view("route", {
     const steps = plan.goals.map((g,i) => { const p = A.powerOf(g.name); return `
       <section class="card" aria-labelledby="rs-${i}">
         <h3 id="rs-${i}" style="font-size:24px">${i+1}. ${esc(g.name)}</h3>
-        <p class="small"><b class="${p===top&&top>0?"rainbow":"num"}">Est. power ${p}</b>${g.notes&&g.notes.length?" · "+esc(g.notes.join(" · ")):""}</p>
+        <p class="small"><b class="${p===top&&top>0?"rainbow":"num"}">Est. power ${p}</b>${esc(A.powerNote(g.name))}${g.notes&&g.notes.length?" · "+esc(g.notes.join(" · ")):""}</p>
         ${notes[i].map(n=>`<div class="note gold">${esc(n.text)}</div>`).join("")}
         ${A.treeHTML(g.name, chars)}
       </section>`; }).join("");
