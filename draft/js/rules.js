@@ -60,11 +60,14 @@ function make(D, C){
     const unf = state.balls.filter(b=>!b.fused);
     const l3 = unf.filter(b=>b.l >= 3).map(b=>b.n);
     const next = unf.filter(b=>b.l < 3).sort((a,b)=>b.l-a.l)[0];
-    const nextTxt = next ? `${next.n} is closest to level 3 (level ${next.l}).` : "";
+    const nextTxt = next ? `${next.n} reaches level 3 next (it's level ${next.l}).` : "";
     if(l3.length < 2) return { reason: `Fusion needs two different level 3 balls that aren't fused. You have ${l3.length}.`, next: next ? next.n : null, nextTxt };
     const pairs = [];
     for(let i=0;i<l3.length;i++) for(let j=i+1;j<l3.length;j++){ const r = recipeFor(l3[i], l3[j], on); if(r) pairs.push(`${l3[i]} and ${l3[j]} make ${r.name}`); }
-    if(pairs.length) return { reason: `${pairs.join("; ")}, so they can only evolve, not fuse.`, next: next ? next.n : null, nextTxt };
+    if(pairs.length){
+      const list = l3.length === 2 ? `Only ${l3[0]} and ${l3[1]} are at level 3, and together they make ${pairs[0].split(" make ")[1]}` : pairs.join("; ");
+      return { reason: `${list}, so they can only evolve. Fusing needs two level-3 balls that have no evolution together.`, next: next ? next.n : null, nextTxt, pairs };
+    }
     return { reason: "No two balls can fuse right now.", next: next ? next.n : null, nextTxt };
   }
   function legalEvolutions(state, on = ()=>true){
@@ -136,9 +139,11 @@ function make(D, C){
   /* ---------------- edge 12: duplicate run detection (hunters + end time + stage) */
   function sameTeam(a, b){ const x = (a||[]).slice().sort().join("|"), y = (b||[]).slice().sort().join("|"); return x === y; }
   function findDuplicate(entry, runs, windowMin = 15){
-    const t = Date.parse(entry.endedAt);
+    // older logs kept the end time as a number in "end"; newer ones as an ISO string in "endedAt"
+    const when = v => typeof v === "number" ? v : Date.parse(v);
+    const t = when(entry.endedAt || entry.end);
     return (runs || []).find(r => r.id !== entry.id && sameTeam(r.hunters || r.chars, entry.hunters) && (r.stage || "") === (entry.stage || "") &&
-      Math.abs(Date.parse(r.endedAt || r.end) - t) <= windowMin*60000) || null;
+      Math.abs(when(r.endedAt || r.end) - t) <= windowMin*60000) || null;
   }
 
   /* ---------------- edge 13: low confidence photo reads */
