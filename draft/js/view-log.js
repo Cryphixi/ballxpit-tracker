@@ -57,7 +57,8 @@ function modSection(){
   const chip = st === "connected" ? `<span class="badge ok">Connected</span>` : st === "pairing" ? `<span class="badge best">Pairing</span>` : `<span class="badge soon">Not connected</span>`;
   const body = A.MOD && A.MOD.panelHTML ? A.MOD.panelHTML() : `
     <p class="small">With the mod, you never type stats or take photos. It runs on your PC and talks to this page.</p>
-    <p class="small">The mod isn't released yet. These steps show how connecting will work.</p>`;
+    <p class="small">The mod isn't released yet. These steps show how connecting will work.</p>
+    <p class="small">Pairing works in a browser on the same PC as the game. To follow along on your phone, open the address the mod shows on that PC.</p>`;
   return `<section class="fr" id="log-mod">${A.dd("mod","Connect the mod", chip, o)}<div id="dd-mod" class="dd-body" ${o?"":"hidden"}>${body}</div></section>`;
 }
 function accessSection(){
@@ -162,7 +163,7 @@ A.ACT["log-src"] = el => {
 };
 function stepper(){
   const steps = [["source","Source"],["check","Check"],["saved","Saved"]], idx = steps.findIndex(s=>s[0]===L.step);
-  return `<div class="stepper" aria-label="Step ${idx+1} of 3">${steps.map(([k,l],i)=>`<span class="${i<idx?"done":i===idx?"now":""}" ${i===idx?`aria-current="step"`:""}>${l}</span>`).join("")}</div>`;
+  return `<div class="stepper" aria-label="Step ${idx+1} of 3">${steps.map(([k,l],i)=>`<span class="${i<idx?"done":i===idx?"now":""}" ${i===idx?`aria-current="step"`:""}>${i+1} ${l}</span>`).join("")}</div>`;
 }
 function checkStep(){
   const e = L.entry, v = R.validateLog(e), dup = R.findDuplicate(e, S.runs);
@@ -170,7 +171,7 @@ function checkStep(){
   const ballOpts = [...D.baseBalls, ...D.evolvedBalls].filter(A.on).map(b=>b.name).sort();
   return `<div class="cols"><div class="col"><section class="fr" aria-labelledby="ck-h">
     <h2 id="ck-h">Log a finished run</h2>${stepper()}
-    ${L.img ? `<img src="${L.img}" alt="Your end-of-run screenshot" style="width:100%;border:1px solid var(--copper-dim)">` : ""}
+    ${L.img ? `<div class="card shot-row"><img src="${L.img}" alt="Your end-of-run screenshot"><p class="small">Type each ball's damage from your picture. Reading numbers from pictures comes later; nothing leaves your device.</p></div>` : ""}
     ${e.source === "mod" ? `<div class="note ok"><b>From the mod.</b> These numbers came from the game. If you change one, the game's number still wins when the mod sends it again.</div>` : ""}
     ${A.teamRow(e.hunters, { size:"sm" })}
     <div class="tiles g2">
@@ -182,13 +183,13 @@ function checkStep(){
     </section></div><div class="col side"><section class="fr" aria-labelledby="dm-h">
     <h2 id="dm-h">Damage per ball</h2>
     <p class="small">Digits and commas only. Use 0 if a ball did nothing.</p>
+    ${dup ? `<div class="note gold">You already logged a run with this team that ended ${new Date(endOf(dup)).toLocaleString([], { dateStyle:"short", timeStyle:"short" })}${dup.stage?` on ${esc(dup.stage)}`:""}${dup.source==="mod"?" (from the mod)":""}. Saving again would count it twice. <b>Update that run</b> instead.</div>` : ""}
     <div class="list" id="lg-balls">${e.balls.map((b,i)=>{ const bad = R.parseDamage(b.dmg) === null && b.dmg !== ""; const unsure = R.needsCheck(b.conf);
-      return `<div class="card" style="${unsure||bad?"background:var(--danger-bg);border-color:var(--warn-line)":""}">
-        <div class="row">${A.spr(b.n,"md")}<label class="field grow" style="font-size:var(--fs-sm);color:var(--title)">${esc(b.n)}<input class="input${unsure||bad?" warn":""}" data-dmg="${i}" inputmode="numeric" value="${esc(b.dmg)}" autocomplete="off" aria-describedby="dm-w${i}"></label>
-          <button class="icon-btn" type="button" data-act="lg-rm" data-i="${i}" aria-label="Remove ${esc(b.n)} from this log">${A.GLYPH.close}</button></div>
-        <span id="dm-w${i}" class="small" style="color:var(--warn-text)">${unsure ? "Blurry here, check the number." : bad ? "Digits and commas only." : ""}</span></div>`; }).join("")}</div>
+      return `<div class="card dmg-row${unsure||bad?" warn":""}">${A.spr(b.n,"md")}
+        <span class="info"><span class="nm">${esc(b.n)}</span><span id="dm-w${i}" class="sub warn-text">${unsure ? "Blurry here, check the number." : bad ? "Digits and commas only." : ""}</span></span>
+        <label class="field dmg">Damage<input class="input${unsure||bad?" warn":""}" data-dmg="${i}" inputmode="numeric" value="${esc(b.dmg)}" autocomplete="off" aria-label="Damage for ${esc(b.n)}" aria-describedby="dm-w${i}"></label>
+        <button class="icon-btn" type="button" data-act="lg-rm" data-i="${i}" aria-label="Remove ${esc(b.n)} from this log">${A.GLYPH.close}</button></div>`; }).join("")}</div>
     <label class="field">Add a ball<select class="input" id="lg-add"><option value="">Choose a ball</option>${ballOpts.map(n=>`<option>${esc(n)}</option>`).join("")}</select></label>
-    ${dup ? `<div class="note warn">This looks like a run you already logged (${esc(huntersOf(dup).map(A.shortName).join(" + "))}, ${esc(dup.stage||"no stage")}, ${new Date(endOf(dup)).toLocaleString()}). Update that run instead of adding it twice.</div>` : ""}
     <div id="lg-why">${v.ok ? "" : `<div class="note warn">${esc(v.problems.join(" "))}</div>`}</div>
     <div class="btn-row"><a class="btn quiet" href="#log">Cancel</a>
       ${dup ? `<button class="btn primary" type="button" data-act="lg-save" data-mode="update" data-id="${esc(dup.id)}" ${v.ok?"":`aria-disabled="true"`}>Update that run</button><button class="btn" type="button" data-act="lg-save" data-mode="new" ${v.ok?"":`aria-disabled="true"`}>Save as new</button>`
@@ -238,7 +239,7 @@ function flowAfter(){
     A.$$('[data-act="lg-save"]').forEach(b => { if(v.ok) b.removeAttribute("aria-disabled"); else b.setAttribute("aria-disabled","true"); });
     A.$("#lg-why").innerHTML = v.ok ? "" : `<div class="note warn">${esc(v.problems.join(" "))}</div>`;
     if(ev.target.dataset.dmg != null){ const i = +ev.target.dataset.dmg, b = L.entry.balls[i]; const bad = b.dmg !== "" && R.parseDamage(b.dmg) === null;
-      ev.target.classList.toggle("warn", bad || R.needsCheck(b.conf)); A.$(`#dm-w${i}`).textContent = R.needsCheck(b.conf) ? "Blurry here, check the number." : bad ? "Digits and commas only." : ""; }
+      ev.target.classList.toggle("warn", bad || R.needsCheck(b.conf)); const row = ev.target.closest(".dmg-row"); if(row) row.classList.toggle("warn", bad || R.needsCheck(b.conf)); A.$(`#dm-w${i}`).textContent = R.needsCheck(b.conf) ? "Blurry here, check the number." : bad ? "Digits and commas only." : ""; }
   });
 }
 A.ACT["lg-rm"] = el => { readForm(); L.entry.balls.splice(+el.dataset.i, 1); A.refresh(); };
