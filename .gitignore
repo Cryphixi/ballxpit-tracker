@@ -5,3 +5,5 @@ node_modules/
 tools/out/
 mod/**/bin/
 mod/**/obj/
+
+mod/dist/
