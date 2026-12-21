@@ -244,13 +244,15 @@ function flowAfter(){
 }
 A.ACT["lg-rm"] = el => { readForm(); L.entry.balls.splice(+el.dataset.i, 1); A.refresh(); };
 A.saveLogEntry = (entry, mode, dupId) => {
-  const clean = Object.assign({}, entry, { balls: entry.balls.map(b => ({ n:b.n, dmg: R.parseDamage(b.dmg) })) });
+  const clean = Object.assign({}, entry, { balls: entry.balls.map(b => ({ n:b.n, dmg: R.parseDamage(b.dmg) })), updatedAt: new Date().toISOString() });
+  delete clean.unknown;
   let updated = false;
   if(mode === "update"){ const i = S.runs.findIndex(r => String(r.id) === String(dupId)); if(i >= 0){ clean.id = S.runs[i].id; S.runs[i] = Object.assign({}, S.runs[i], clean); updated = true; } }
   if(!updated) S.runs.unshift(clean);
   A.save(A.KEYS.runs, S.runs);
   const learned = updated ? clean.balls.map(b => ({ n:b.n, share: A.runTotal(clean) ? b.dmg/A.runTotal(clean) : 0, runs:(S.learned[b.n]||{runs:0}).runs, w:R.learnWeight((S.learned[b.n]||{runs:0}).runs) })) : A.learnFrom(clean);
   if(S.run && String(S.run.id) === String(entry.id)){ S.run = null; S.undo = []; A.save(A.KEYS.run, null); A.save(A.KEYS.undo, []); A.wake(); }
+  if(A.MOD && A.MOD.syncHistory) A.MOD.syncHistory();
   return { entry: clean, learned, updated };
 };
 A.ACT["lg-save"] = el => {
@@ -272,5 +274,5 @@ function editRun(id){
 A.ACT["run-edit"] = el => { const r = S.runs.find(x => String(x.id) === el.dataset.id); if(!r) return;
   const e = JSON.parse(JSON.stringify(r)); e.hunters = huntersOf(r); e.endedAt = endOf(r); e.balls = (r.balls||[]).map(b => ({ n:b.n, dmg: b.dmg != null ? String(b.dmg) : "", conf:null })); e.result = r.result === "win" ? "cleared" : r.result;
   A.startLog(r.source || "manual", e); };
-A.ACT["run-del"] = el => { if(!confirm("Delete this run from your log?")) return; S.runs = S.runs.filter(r => String(r.id) !== el.dataset.id); A.save(A.KEYS.runs, S.runs); A.go("#log"); };
+A.ACT["run-del"] = el => { if(!confirm("Delete this run from your log?")) return; S.runs = S.runs.filter(r => String(r.id) !== el.dataset.id); A.save(A.KEYS.runs, S.runs); if(A.MOD && A.MOD.noteDeleted) A.MOD.noteDeleted(el.dataset.id); A.go("#log"); };
 })();
