@@ -424,3 +424,4 @@ select.input { color: var(--text); font-weight: 400; }
 .warn-text:empty { display: none; }
 .shot-row { display: flex; gap: var(--s-5); align-items: center; }
 .shot-row img { width: 120px; flex: none; border: 1px solid var(--copper-dim); }
+.item .plan-line { color: var(--muted); }

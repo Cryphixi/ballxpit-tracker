@@ -1,10 +1,10 @@
 /* Service worker: caches the app shell, game data and every sprite for offline use.
    Shell and data: network first, fall back to cache (so updates arrive when online).
    Sprites: cache first (they never change). Bump VERSION when shell files change. */
-const VERSION = "bxp-v1";
+const VERSION = "bxp-v2";
 const SHELL = [
   "./", "./index.html", "./app.css", "./manifest.json",
-  "./coach.js", "./js/rules.js", "./js/core.js", "./js/mod.js", "./js/view-run.js", "./js/view-plan.js",
+  "./coach.js", "./js/rules.js", "./js/planner.js", "./js/core.js", "./js/mod.js", "./js/view-run.js", "./js/view-plan.js",
   "./js/view-reactor.js", "./js/view-codex.js", "./js/view-team.js", "./js/view-log.js", "./js/boot.js",
   "./fonts/Jacquard12-Regular.ttf", "./fonts/PixelifySans.ttf",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png",
