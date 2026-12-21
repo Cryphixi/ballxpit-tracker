@@ -1,0 +1,480 @@
+{
+ "synthetic": true,
+ "note": "Made by hand in the mod's /run and /runs/last format (protocol 1) to test the site. Not captured from the game: BepInEx did not load on the current game version when this was written.",
+ "frames": [
+  {
+   "after": 300,
+   "run": {
+    "protocol": 1,
+    "inRun": true,
+    "runId": "5eed0001-1766257200000",
+    "state": "kPlaying",
+    "hunters": [
+     "The Warrior"
+    ],
+    "stage": "The BONExYARD",
+    "difficulty": 0,
+    "ngPlus": 0,
+    "endless": false,
+    "startedAt": "2026-12-20T19:00:00.000Z",
+    "passives": [],
+    "offers": [],
+    "warnings": [],
+    "level": 1,
+    "balls": [
+     {
+      "name": "Bleed",
+      "level": 1,
+      "parts": [],
+      "damage": 0,
+      "launches": 0,
+      "kills": 0
+     }
+    ],
+    "time": 30,
+    "kills": 51
+   }
+  },
+  {
+   "after": 1500,
+   "run": {
+    "protocol": 1,
+    "inRun": true,
+    "runId": "5eed0001-1766257200000",
+    "state": "kLevelUp",
+    "hunters": [
+     "The Warrior"
+    ],
+    "stage": "The BONExYARD",
+    "difficulty": 0,
+    "ngPlus": 0,
+    "endless": false,
+    "startedAt": "2026-12-20T19:00:00.000Z",
+    "passives": [],
+    "offers": [
+     {
+      "name": "Iron",
+      "kind": "ball",
+      "isNew": true
+     },
+     {
+      "name": "Burn",
+      "kind": "ball",
+      "isNew": true
+     },
+     {
+      "name": "Breastplate",
+      "kind": "passive",
+      "isNew": true
+     }
+    ],
+    "warnings": [],
+    "screen": "kNormal",
+    "level": 2,
+    "balls": [
+     {
+      "name": "Bleed",
+      "level": 1,
+      "parts": [],
+      "damage": 1200,
+      "launches": 13,
+      "kills": 2
+     }
+    ],
+    "time": 60,
+    "kills": 102
+   }
+  },
+  {
+   "after": 1500,
+   "run": {
+    "protocol": 1,
+    "inRun": true,
+    "runId": "5eed0001-1766257200000",
+    "state": "kPlaying",
+    "hunters": [
+     "The Warrior"
+    ],
+    "stage": "The BONExYARD",
+    "difficulty": 0,
+    "ngPlus": 0,
+    "endless": false,
+    "startedAt": "2026-12-20T19:00:00.000Z",
+    "passives": [],
+    "offers": [],
+    "warnings": [],
+    "level": 2,
+    "balls": [
+     {
+      "name": "Bleed",
+      "level": 1,
+      "parts": [],
+      "damage": 1500,
+      "launches": 17,
+      "kills": 2
+     },
+     {
+      "name": "Iron",
+      "level": 1,
+      "parts": [],
+      "damage": 0,
+      "launches": 0,
+      "kills": 0
+     }
+    ],
+    "time": 90,
+    "kills": 153
+   }
+  },
+  {
+   "after": 1500,
+   "run": {
+    "protocol": 1,
+    "inRun": true,
+    "runId": "5eed0001-1766257200000",
+    "state": "kLevelUp",
+    "hunters": [
+     "The Warrior"
+    ],
+    "stage": "The BONExYARD",
+    "difficulty": 0,
+    "ngPlus": 0,
+    "endless": false,
+    "startedAt": "2026-12-20T19:00:00.000Z",
+    "passives": [],
+    "offers": [
+     {
+      "name": "Bleed",
+      "kind": "ball",
+      "isNew": false
+     },
+     {
+      "name": "Iron",
+      "kind": "ball",
+      "isNew": false
+     },
+     {
+      "name": "Dynamite",
+      "kind": "passive",
+      "isNew": true
+     }
+    ],
+    "warnings": [],
+    "screen": "kNormal",
+    "level": 3,
+    "balls": [
+     {
+      "name": "Bleed",
+      "level": 1,
+      "parts": [],
+      "damage": 2600,
+      "launches": 29,
+      "kills": 4
+     },
+     {
+      "name": "Iron",
+      "level": 1,
+      "parts": [],
+      "damage": 800,
+      "launches": 9,
+      "kills": 1
+     }
+    ],
+    "time": 120,
+    "kills": 204
+   }
+  },
+  {
+   "after": 1500,
+   "run": {
+    "protocol": 1,
+    "inRun": true,
+    "runId": "5eed0001-1766257200000",
+    "state": "kPlaying",
+    "hunters": [
+     "The Warrior"
+    ],
+    "stage": "The BONExYARD",
+    "difficulty": 0,
+    "ngPlus": 0,
+    "endless": false,
+    "startedAt": "2026-12-20T19:00:00.000Z",
+    "passives": [
+     {
+      "name": "Dynamite",
+      "level": 1,
+      "parts": [],
+      "damage": 900
+     }
+    ],
+    "offers": [],
+    "warnings": [],
+    "level": 5,
+    "balls": [
+     {
+      "name": "Bleed",
+      "level": 3,
+      "parts": [],
+      "damage": 9800,
+      "launches": 109,
+      "kills": 14
+     },
+     {
+      "name": "Iron",
+      "level": 3,
+      "parts": [],
+      "damage": 6100,
+      "launches": 68,
+      "kills": 9
+     }
+    ],
+    "time": 150,
+    "kills": 255
+   }
+  },
+  {
+   "after": 1500,
+   "run": {
+    "protocol": 1,
+    "inRun": true,
+    "runId": "5eed0001-1766257200000",
+    "state": "kLevelUp",
+    "hunters": [
+     "The Warrior"
+    ],
+    "stage": "The BONExYARD",
+    "difficulty": 0,
+    "ngPlus": 0,
+    "endless": false,
+    "startedAt": "2026-12-20T19:00:00.000Z",
+    "passives": [
+     {
+      "name": "Dynamite",
+      "level": 1,
+      "parts": [],
+      "damage": 1300
+     }
+    ],
+    "offers": [],
+    "warnings": [],
+    "screen": "kFuser",
+    "level": 6,
+    "balls": [
+     {
+      "name": "Bleed",
+      "level": 3,
+      "parts": [],
+      "damage": 12000,
+      "launches": 133,
+      "kills": 17
+     },
+     {
+      "name": "Iron",
+      "level": 3,
+      "parts": [],
+      "damage": 7400,
+      "launches": 82,
+      "kills": 11
+     }
+    ],
+    "time": 180,
+    "kills": 306
+   }
+  },
+  {
+   "after": 1500,
+   "run": {
+    "protocol": 1,
+    "inRun": true,
+    "runId": "5eed0001-1766257200000",
+    "state": "kPlaying",
+    "hunters": [
+     "The Warrior"
+    ],
+    "stage": "The BONExYARD",
+    "difficulty": 0,
+    "ngPlus": 0,
+    "endless": false,
+    "startedAt": "2026-12-20T19:00:00.000Z",
+    "passives": [
+     {
+      "name": "Dynamite",
+      "level": 1,
+      "parts": [],
+      "damage": 1500
+     }
+    ],
+    "offers": [],
+    "warnings": [],
+    "level": 6,
+    "balls": [
+     {
+      "name": "Hemorrhage",
+      "level": 1,
+      "parts": [],
+      "damage": 0,
+      "launches": 0,
+      "kills": 0
+     }
+    ],
+    "time": 210,
+    "kills": 357
+   }
+  },
+  {
+   "after": 1500,
+   "run": {
+    "protocol": 1,
+    "inRun": true,
+    "runId": "5eed0001-1766257200000",
+    "state": "kPlaying",
+    "hunters": [
+     "The Warrior"
+    ],
+    "stage": "The BONExYARD",
+    "difficulty": 0,
+    "ngPlus": 0,
+    "endless": false,
+    "startedAt": "2026-12-20T19:00:00.000Z",
+    "passives": [
+     {
+      "name": "Dynamite",
+      "level": 2,
+      "parts": [],
+      "damage": 4100
+     }
+    ],
+    "offers": [],
+    "warnings": [],
+    "level": 9,
+    "balls": [
+     {
+      "name": "Hemorrhage",
+      "level": 3,
+      "parts": [],
+      "damage": 48200,
+      "launches": 536,
+      "kills": 69
+     },
+     {
+      "name": "Burn",
+      "level": 2,
+      "parts": [],
+      "damage": 8800,
+      "launches": 98,
+      "kills": 13
+     }
+    ],
+    "time": 240,
+    "kills": 408
+   }
+  },
+  {
+   "after": 1500,
+   "run": {
+    "protocol": 1,
+    "inRun": true,
+    "runId": "5eed0001-1766257200000",
+    "state": "kGameOver",
+    "hunters": [
+     "The Warrior"
+    ],
+    "stage": "The BONExYARD",
+    "difficulty": 0,
+    "ngPlus": 0,
+    "endless": false,
+    "startedAt": "2026-12-20T19:00:00.000Z",
+    "passives": [
+     {
+      "name": "Dynamite",
+      "level": 3,
+      "parts": [],
+      "damage": 6400
+     }
+    ],
+    "offers": [],
+    "warnings": [],
+    "level": 11,
+    "cleared": true,
+    "balls": [
+     {
+      "name": "Hemorrhage",
+      "level": 3,
+      "parts": [],
+      "damage": 98123,
+      "launches": 1090,
+      "kills": 140
+     },
+     {
+      "name": "Burn",
+      "level": 3,
+      "parts": [],
+      "damage": 20456,
+      "launches": 227,
+      "kills": 29
+     },
+     {
+      "name": "Iron",
+      "level": 1,
+      "parts": [],
+      "damage": 3100,
+      "launches": 34,
+      "kills": 4
+     }
+    ],
+    "time": 270,
+    "kills": 459
+   }
+  }
+ ],
+ "end": {
+  "protocol": 1,
+  "runId": "5eed0001-1766257200000",
+  "startedAt": "2026-12-20T19:00:00.000Z",
+  "endedAt": "2026-12-20T19:21:40.000Z",
+  "hunters": [
+   "The Warrior"
+  ],
+  "stage": "The BONExYARD",
+  "endless": false,
+  "ngPlus": 0,
+  "result": "cleared",
+  "time": 1300.5,
+  "level": 11,
+  "kills": 2210,
+  "balls": [
+   {
+    "name": "Hemorrhage",
+    "level": 3,
+    "parts": [],
+    "damage": 98123,
+    "launches": 1090,
+    "kills": 140
+   },
+   {
+    "name": "Burn",
+    "level": 3,
+    "parts": [],
+    "damage": 20456,
+    "launches": 227,
+    "kills": 29
+   },
+   {
+    "name": "Iron",
+    "level": 1,
+    "parts": [],
+    "damage": 3100,
+    "launches": 34,
+    "kills": 4
+   }
+  ],
+  "passives": [
+   {
+    "name": "Dynamite",
+    "level": 3,
+    "parts": [],
+    "damage": 6400
+   }
+  ]
+ }
+}

@@ -173,7 +173,8 @@ test("edge 14: Run, Path and Log all read the same team from state", async () =>
 
 test("edge 16: the Log tab says pairing works on the same PC as the game", async () => {
   const p = await open("#log/mod");
-  assert.match(await text(p), /Pairing works in a browser on the same PC as the game/);
+  assert.match(await text(p), /Pairing from this page works in a browser on the same PC as the game/);
+  assert.match(await text(p), /On a phone, open the address the mod shows/, "and the phone has its own way in");
   await p.done();
 });
 

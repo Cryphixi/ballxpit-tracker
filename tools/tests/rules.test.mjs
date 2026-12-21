@@ -206,3 +206,43 @@ test("never suggests dropping a ball: no rule text tells the player to drop a ba
   ];
   for (const t of texts) assert.doesNotMatch(t, /drop (a|the|your) ball/i, t);
 });
+
+/* ------------------------------------------------------------ Phase 4: what the mod sends */
+test("mod names: the game's spelling is matched loosely, unknown names are kept and listed", () => {
+  assert.equal(R.matchName("hunter", "Warrior"), "The Warrior", "no leading The");
+  assert.equal(R.matchName("hunter", "the  WARRIOR"), "The Warrior");
+  assert.equal(R.matchName("stage", "BONE x YARD"), "The BONExYARD");
+  assert.equal(R.matchName("ball", "Vertical Laser"), "Laser (Vertical)", "word order and brackets");
+  assert.equal(R.matchName("passive", "Deadeyes Amulet"), "Deadeye's Amulet");
+  assert.equal(R.matchName("ball", "Not A Ball"), null, "never guessed");
+  const r = R.fromModRun({ hunters: ["Warrior"], stage: "Mystery Stage", balls: [{ name: "Bleed", level: 3, parts: [] }, { name: "Mysterious", level: 1 }],
+    passives: [{ name: "Dynamite", level: 2 }], screen: "kNormal", offers: [{ name: "Iron", kind: "ball" }, { name: "Made Up Charm", kind: "passive" }, { name: "Egg", kind: "other" }] });
+  same(r.chars, ["The Warrior"]);
+  same(r.balls, [{ n: "Bleed", l: 3 }, { n: "Mysterious", l: 1 }]);
+  same(r.pas, [{ n: "Dynamite", l: 2 }]);
+  assert.equal(r.stage, "Mystery Stage");
+  same(r.offered, ["Iron", "Made Up Charm"], "pets and other choices are left out");
+  same(r.unknown, ["Mysterious", "Mystery Stage", "Made Up Charm"]);
+});
+
+test("mod: a fused ball keeps its parts, and reactor screens don't count as offers", () => {
+  const r = R.fromModRun({ hunters: ["The Warrior"], balls: [{ name: "Bleed", level: 3, parts: ["Wind"] }, { name: "Burn", level: 2, parts: ["Burn", "Iron"] }], screen: "kFuser", offers: [{ name: "Iron", kind: "ball" }] });
+  same(r.balls[0], { n: "Bleed x Wind", l: 3, fused: true, parts: ["Bleed", "Wind"] });
+  same(r.balls[1].parts, ["Burn", "Iron"], "a part repeating the ball's own name isn't doubled");
+  same(r.offered, []);
+});
+
+test("mod: end-of-run stats become a Check-step entry, and the same game run is a duplicate", () => {
+  const end = { runId: "abc-1", startedAt: "2026-12-20T19:00:00.000Z", endedAt: "2026-12-20T19:21:40.000Z", result: "cleared", time: 1300.5, stage: "The BONExYARD",
+    hunters: ["The Warrior"], balls: [{ name: "Hemorrhage", level: 3, damage: 98123 }, { name: "Burn", level: 3, damage: 0 }], passives: [{ name: "Dynamite", level: 3 }] };
+  const e = R.fromModEnd(end);
+  assert.equal(e.source, "mod"); assert.equal(e.modRunId, "abc-1");
+  assert.equal(e.result, "cleared"); assert.equal(e.time, "21:41"); assert.equal(e.stage, "The BONExYARD");
+  same(e.balls.map(b => [b.n, b.dmg]), [["Hemorrhage", "98123"], ["Burn", "0"]]);
+  assert.ok(R.validateLog(e).ok, "a mod entry is ready to save");
+  assert.equal(R.fromModEnd({ ...end, time: 3725 }).time, "1:02:05");
+  assert.equal(R.fromModEnd({ ...end, result: null }).result, "", "unknown result is left for the player");
+  const saved = { id: 7, modRunId: "abc-1", hunters: ["The Warrior"], stage: "", endedAt: "2020-01-01T00:00:00Z" };
+  assert.equal(R.findDuplicate(e, [saved]), saved, "same mod run id, even with a different clock and stage");
+  assert.equal(R.findDuplicate({ ...e, modRunId: "other" }, [saved]), null);
+});
