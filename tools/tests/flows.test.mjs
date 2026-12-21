@@ -187,3 +187,16 @@ test("edge 17: logged runs blend into coach power, shown as from N runs", async 
   if(/Nuclear Bomb/.test(await text(p))) assert.match(await text(p), /from 1 run/);
   await p.done();
 });
+
+test("Phase 3: the Run screen ranks offers with the planner and warns that Bomb needs Iron again", async () => {
+  const p = await open("#run", { "bxp-run-v1": RUN([{ n: "Bleed", l: 3 }, { n: "Iron", l: 3 }, { n: "Burn", l: 1 }, { n: "Wind", l: 1 }],
+    { chars: ["The Warrior", "The Shieldbearer"], goals: ["Hemorrhage", "Bomb"], offered: ["Burn", "Wind", "Bleed"] }) });
+  const t = await text(p);
+  assert.match(t, /Hemorrhage uses your Iron, so Bomb needs Iron again\./);
+  assert.match(t, /Then: /, "each pick shows the rest of its plan");
+  assert.match(t, /Looks 4 level-ups ahead/);
+  const takes = await p.$$eval('[data-act="take"]', e => e.map(b => b.dataset.name));
+  assert.ok(!takes.includes("Bleed"), "Bleed is max level, so it isn't offered as a pick");
+  assert.equal(takes[0], "Burn");
+  await p.done();
+});
