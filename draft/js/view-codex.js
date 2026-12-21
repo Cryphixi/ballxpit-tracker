@@ -42,6 +42,7 @@ function detail(name){
     ${isRecipe ? A.treeHTML(name) : ""}
     ${it.kind==="char" && x.flavor ? `<p class="lead"><i>"${esc(x.flavor)}"</i></p>` : ""}
     <p class="lead" style="font-size:var(--fs-body);color:var(--text)">${esc(x.description || x.ability || "")}</p>
+    ${x.numbersPending ? `<p class="small"><span class="badge unconfirmed">unconfirmed</span> Text from the game. Each ? is a number the game fills in that the tracker doesn't have yet.</p>` : ""}
     ${it.kind==="char" ? `<p class="small">Starting ball: ${esc(x.ball || "None")}. ${esc(x.unlock || "")}</p>` : ""}
     ${x.character ? `<p class="small">Tied to ${esc(x.character)}${x.alsoCharacter?` (one guide also lists ${esc(x.alsoCharacter)})`:""}.</p>` : ""}
     ${x.unlock && it.kind!=="char" ? `<p class="small">Unlock: ${esc(x.unlock)}</p>` : ""}
