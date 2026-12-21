@@ -142,6 +142,8 @@ function make(D, C){
     // older logs kept the end time as a number in "end"; newer ones as an ISO string in "endedAt"
     const when = v => typeof v === "number" ? v : Date.parse(v);
     const t = when(entry.endedAt || entry.end);
+    // the same game run sent twice by the mod is a duplicate whatever the clock says
+    if(entry.modRunId){ const m = (runs || []).find(r => r.id !== entry.id && r.modRunId === entry.modRunId); if(m) return m; }
     return (runs || []).find(r => r.id !== entry.id && sameTeam(r.hunters || r.chars, entry.hunters) && (r.stage || "") === (entry.stage || "") &&
       Math.abs(when(r.endedAt || r.end) - t) <= windowMin*60000) || null;
   }
@@ -163,6 +165,42 @@ function make(D, C){
     const out = Object.assign({}, manual || {});
     ["balls","pas","chars","stage"].forEach(k => { if(mod[k] != null) out[k] = mod[k]; });
     return out;
+  }
+
+  /* ---------------- Phase 4: what the mod sends, in the tracker's own names.
+     The game's names are matched loosely (case, "The", punctuation, word order). A name the tracker
+     doesn't know is kept as the game wrote it and listed in "unknown", never guessed. */
+  const normName = s => String(s || "").toLowerCase().replace(/^the\s+/, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const nameKeys = s => { const n = normName(s); return [n.replace(/ /g, ""), n.split(" ").sort().join("")]; };
+  const nameIndex = list => { const m = new Map(); list.forEach(x => nameKeys(x.name).forEach(k => { if(!m.has(k)) m.set(k, x.name); })); return m; };
+  const NAME_IDX = { ball: nameIndex([...D.baseBalls, ...D.evolvedBalls]), passive: nameIndex([...D.basePassives, ...D.evolvedPassives]),
+    hunter: nameIndex(D.characters), stage: nameIndex(D.stages || []) };
+  function matchName(kind, raw){ const m = NAME_IDX[kind]; if(!m || !raw) return null; for(const k of nameKeys(raw)) if(m.has(k)) return m.get(k); return null; }
+
+  function fromModRun(s){
+    const unknown = [];
+    const nm = (kind, raw) => { const r = matchName(kind, raw); if(!r && raw) unknown.push(raw); return r || raw; };
+    const ball = b => { const n = nm("ball", b.name), extra = (b.parts || []).map(p => nm("ball", p)).filter(p => p !== n);
+      if(extra.length){ const parts = [n, ...extra]; return { n: parts.join(" x "), l: b.level, fused: true, parts }; }
+      return { n, l: b.level }; };
+    const normal = !s.screen || s.screen === "kNormal";
+    return {
+      chars: (s.hunters || []).map(h => nm("hunter", h)),
+      balls: (s.balls || []).map(ball),
+      pas: (s.passives || []).map(p => ({ n: nm("passive", p.name), l: p.level })),
+      stage: s.stage ? nm("stage", s.stage) : null,
+      offered: normal ? (s.offers || []).filter(o => o.kind === "ball" || o.kind === "passive").map(o => nm(o.kind, o.name)) : [],
+      unknown: [...new Set(unknown)]
+    };
+  }
+  const clock = sec => { if(sec == null || isNaN(sec)) return ""; sec = Math.round(sec); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60;
+    return (h ? `${h}:${String(m).padStart(2, "0")}` : `${m}`) + `:${String(x).padStart(2, "0")}`; };
+  function fromModEnd(e){
+    const r = fromModRun({ hunters: e.hunters, balls: e.balls, passives: e.passives, stage: e.stage });
+    return { id: Date.parse(e.endedAt) || Date.now(), modRunId: e.runId, startedAt: e.startedAt || null, endedAt: e.endedAt || new Date().toISOString(),
+      hunters: r.chars, stage: r.stage || "", result: e.result === "cleared" ? "cleared" : e.result === "loss" ? "loss" : "", time: clock(e.time),
+      balls: r.balls.map((b, i) => ({ n: b.n, dmg: e.balls[i].damage != null ? String(e.balls[i].damage) : "", conf: null })),
+      pas: r.pas, made: [], source: "mod", unknown: r.unknown };
   }
 
   /* ---------------- Team Builder scoring, ported from the live site (index.html on main) */
@@ -256,7 +294,7 @@ function make(D, C){
 
   return { scorePartner, abilitySynergies, directEvos, oneBallAway, curatedFor,
     slotLimits, canFuse, pairBlock, sharesTwoBallRecipe, recipeFor, legalFusions, fusionEmptyReason, legalEvolutions,
-    routeReuseNotes, analyzePath, parseDamage, validateLog, findDuplicate, needsCheck, learnWeight, blendPower, mergeModState, starters, isBall, isDLC };
+    routeReuseNotes, analyzePath, parseDamage, validateLog, findDuplicate, needsCheck, learnWeight, blendPower, mergeModState, matchName, fromModRun, fromModEnd, starters, isBall, isDLC };
 }
 if(typeof module !== "undefined" && module.exports) module.exports = { make };
 else root.RULES = make(root.GAME_DATA, root.COACH);
