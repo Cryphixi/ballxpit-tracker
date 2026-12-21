@@ -9,7 +9,7 @@ const OUT = fileURLToPath(new URL("./out/shots/", import.meta.url)); fs.mkdirSyn
 const SIZES = (args.sizes || "390x844,768x1024,1280x800,1920x1080").split(",").map(s => s.split("x").map(Number));
 const now = Date.now();
 const RUN = { id: now-1, start: new Date(now-18*60000).toISOString(), chars:["The Warrior","The Shieldbearer"],
-  balls:[{n:"Bleed",l:3},{n:"Iron",l:3},{n:"Burn",l:2}], pas:[{n:"Magic Staff",l:1}], offered:["Freeze","Bomb","Wind"], made:[], picks:[],
+  balls:[{n:"Bleed",l:3},{n:"Iron",l:3},{n:"Burn",l:2}], pas:[{n:"Magic Staff",l:1}], offered:["Freeze","Poison","Wind"], made:[], picks:[],
   goals:["Hemorrhage","Nuclear Bomb"], pgoals:[], focus:{ mode:"damage" } };
 const RUN_START = { id: now-2, start: new Date(now-60000).toISOString(), chars:["The Warrior","The Shieldbearer"],
   balls:[{n:"Bleed",l:1},{n:"Iron",l:1}], pas:[], offered:[], made:[], picks:[], goals:["Hemorrhage"], pgoals:[], focus:{ mode:"custom", targets:["Hemorrhage"], starter:true } };
