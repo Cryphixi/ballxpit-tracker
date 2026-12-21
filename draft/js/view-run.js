@@ -160,26 +160,58 @@ function currentRunPanel(){
     <div class="btn-row"><button class="btn" type="button" data-act="aim-sheet">Aim for a ball</button><a class="btn" href="#path">${goals.length?"Change goal":"Pick a path"}</a></div>
   </section>`;
 }
+/* the planner looks ahead from the run as it is now (handoff section 6, layer 3) */
+A.planState = (run = S.run) => ({ chars: run.chars, balls: run.balls, pas: run.pas, goals: (run.goals||[]).concat(run.pgoals||[]) });
+A.planOpts = (extra = {}) => Object.assign({ on: A.on, power: A.powerOf || C.power, furnace: !!S.settings.furnace, depth: 4, beam: 10 }, extra);
+// rank names by the planner's expected value; the coach's scorePick still writes the reason in words
+// re-rank only when the run, the offer, the goals or the settings change (a phone re-renders on every tap)
+let rankMemo = { key: null, val: null };
+A.rankPicks = (names, run = S.run, extra = {}) => {
+  const key = JSON.stringify([names, run.chars, run.balls, run.pas, run.goals, run.pgoals, run.focus, extra, S.settings.dlc, S.settings.furnace, S.learned]);
+  if(rankMemo.key === key) return rankMemo.val;
+  const val = rankPicksNow(names, run, extra);
+  rankMemo = { key, val };
+  return val;
+};
+function rankPicksNow(names, run, extra){
+  const P = window.PLANNER;
+  const words = Object.fromEntries(names.map(n => [n, A.scorePick(n, run)]));
+  if(!P) return names.map(n => Object.assign({ plan:null, ev:words[n].s }, words[n])).sort((a,b)=>b.s-a.s);
+  return P.rank(A.planState(run), names, A.planOpts(extra)).filter(r => r.legal).map(r => Object.assign({}, words[r.name], { plan: r.plan, ev: r.ev }));
+}
+function planLine(p){
+  const P = window.PLANNER; if(!p.plan || !P) return "";
+  const rest = p.plan.steps.slice(1).map(P.describe);
+  return rest.length ? `<span class="sub plan-line">Then: ${esc(rest.join(", "))}</span>` : "";
+}
 function picksPanel(){
   const run = S.run;
   const offered = run.offered.filter(n => ITEMS[n]);
   let ranked, intro = "";
-  if(offered.length) ranked = offered.map(n=>A.scorePick(n)).sort((a,b)=>b.s-a.s);
+  if(offered.length) ranked = A.rankPicks(offered);
   else {
-    // nothing offered yet: rank every base ball and passive so the first level-up already has an answer
-    const lim = A.slotLimits(run.chars);
-    const pool = [...A.D.baseBalls, ...(lim.p ? A.D.basePassives : [])].filter(A.on).map(x=>x.name);
-    ranked = pool.map(n=>A.scorePick(n)).sort((a,b)=>b.s-a.s).slice(0,3);
+    // nothing offered yet: rank what connects to the run, so the first level-up already has an answer
+    const P = window.PLANNER, st = A.planState(run);
+    const pool = P ? P.takeOptions(st, A.planOpts()) : [...A.D.baseBalls, ...A.D.basePassives].filter(A.on).map(x=>x.name);
+    const short = pool.map(n => A.scorePick(n)).sort((a,b)=>b.s-a.s).slice(0, 8).map(x => x.name);
+    ranked = A.rankPicks(short, run, { depth: 3, beam: 8 }).slice(0, 3);
     intro = `<p class="small">Nothing logged yet. Look for these first:</p>`;
   }
-  const rows = ranked.map((p,i)=>`
-    <div class="item pick${i===0&&p.s>0?" best":""}">${A.spr(p.name)}
-      <span class="info"><span class="nm">${esc(p.name)}${i===0&&p.s>0?`<span class="badge best">Best</span>`:""}${p.onRoute?`<span class="badge route">route</span>`:""}${p.lvlNow?`<span class="badge lvl">lvl ${p.lvlNow}</span>`:""}</span><span class="sub">${esc(p.why)}</span>${p.reuse?`<span class="note gold reuse">${esc(p.reuse)}</span>`:""}</span>
-      ${offered.length ? `<button class="btn sm${i===0&&p.s>0?" primary":" ok"}" type="button" data-act="take" data-name="${esc(p.name)}">Take</button>` : ""}
-    </div>`).join("");
+  // notes that hold whatever you pick show once above the list; the rest stay with their pick
+  const planNotes = p => ((p.plan && p.plan.notes) || []).map(n => n.text);
+  const shared = ranked.length ? planNotes(ranked[0]).filter(t => ranked.every(p => planNotes(p).includes(t))) : [];
+  const rows = ranked.map((p,i)=>{
+    const notes = [...new Set([p.reuse, ...planNotes(p)].filter(t => t && !shared.includes(t)))];
+    return `
+    <div class="item pick${i===0?" best":""}">${A.spr(p.name)}
+      <span class="info"><span class="nm">${esc(p.name)}${i===0?`<span class="badge best">Best</span>`:""}${p.onRoute?`<span class="badge route">route</span>`:""}${p.lvlNow?`<span class="badge lvl">lvl ${p.lvlNow}</span>`:""}</span><span class="sub">${esc(p.why)}</span>${planLine(p)}${notes.map(t=>`<span class="note gold reuse">${esc(t)}</span>`).join("")}</span>
+      ${offered.length ? `<button class="btn sm${i===0?" primary":" ok"}" type="button" data-act="take" data-name="${esc(p.name)}">Take</button>` : ""}
+    </div>`; }).join("");
+  const P = window.PLANNER;
   return `<section class="fr" aria-labelledby="lu-h">
     <div class="hd"><h2 id="lu-h">${run.picks.length ? "Level up picks" : "First level-up"}</h2>${offered.length?`<button class="btn sm quiet" type="button" data-act="clear-offered">Clear</button>`:`<span class="small">what did the game offer?</span>`}</div>
-    ${intro}<div class="list">${rows}</div>
+    ${intro}${shared.map(t=>`<div class="note gold">${esc(t)}</div>`).join("")}<div class="list">${rows}</div>
+    ${P ? `<p class="small">Looks ${A.planOpts().depth} level-ups ahead. <span class="badge unconfirmed">unconfirmed</span> Assumes a level-up shows ${P.ASSUME.OFFER_SIZE} choices, every ball is equally likely, a used-up ball can be offered again, and a Fusion Reactor turns up when an evolution is ready.</p>` : ""}
     <button class="btn wide ok" type="button" data-act="offer-sheet">${offered.length?"Change what was offered":"What did the game offer?"}</button>
   </section>`;
 }
