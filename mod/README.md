@@ -17,6 +17,10 @@ leaves that piece out. It does not crash the game.
 3. Start the game. The first time, Windows may ask whether the game can use your network. Allow
    **Private networks** if you want to use a phone; skip it if you only use the PC.
 
+**If no mod loads** (no new `BepInEx/LogOutput.log`): start the game from Steam, not by opening `Balls.exe`.
+When `Balls.exe` is opened while Steam is closed, the game starts Steam, and Steam then carries a
+setting that tells BepInEx to stay off for every later launch. Quit Steam fully, open it again, and start the game from it.
+
 ## Connect
 
 **On the PC.** Open the tracker, go to **Log > Connect the mod** and press **Find the mod**.
