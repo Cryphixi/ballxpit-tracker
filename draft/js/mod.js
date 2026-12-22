@@ -40,7 +40,13 @@ function touch(){
   if(typing) return;
   if(["run","reactor","log","team"].includes(r.name)) A.refresh();
 }
-function setStatus(s, err){ M.status = s; M.error = err || null; touch(); }
+function setStatus(s, err){
+  M.status = s; M.error = err || null;
+  // the mod panel's own fields (code, port) must not hold back the panel's change of state
+  const el = document.activeElement; if(el && /^mod-/.test(el.id)) el.blur();
+  touch();
+  if(s === "pairing"){ const c = document.getElementById("mod-code"); if(c) c.focus(); }
+}
 
 /* ---------------------------------------------------------------- start */
 M.init = async () => {
