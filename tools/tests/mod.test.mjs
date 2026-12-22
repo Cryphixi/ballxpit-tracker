@@ -44,8 +44,9 @@ async function pair(p){
   if(code === "000000") throw new Error("unlucky code; rerun");
   await p.click('[data-act="mod-pair"]');
   await until(p, /doesn't match/);
+  assert.equal(await p.evaluate(() => document.activeElement.id), "mod-code", "the code box is ready to type again");
   await p.fill("#mod-code", code.slice(0, 3) + " " + code.slice(3));
-  await p.click('[data-act="mod-pair"]');
+  await p.press("#mod-code", "Enter");      // Enter, with the focus still in the box (found in the real game)
   await until(p, /Connected to the mod/);
   await p.waitForFunction(() => APP.MOD.live);     // the live stream is open
 }
