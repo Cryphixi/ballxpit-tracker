@@ -4,6 +4,14 @@ using System.Collections.Generic;
 namespace BallxPitTracker
 {
     /// <summary>What the site sees. Plain managed data, built on the game's main thread, read by server threads.</summary>
+    /// <summary>All baby balls together: one row on the Game Over screen.</summary>
+    public class BabySnap
+    {
+        public int launches { get; set; }
+        public long damage { get; set; }
+        public int kills { get; set; }
+    }
+
     public class ItemSnap
     {
         public string name { get; set; }
@@ -35,11 +43,17 @@ namespace BallxPitTracker
         public int? ngPlus { get; set; }
         public bool? endless { get; set; }
         public int? level { get; set; }
+        /// <summary>Ball and passive slots this run has (StatUtl.GetMaxHeroes/GetMaxPassives; town upgrades add slots).</summary>
+        public int? slotsBalls { get; set; }
+        public int? slotsPassives { get; set; }
+        /// <summary>Game clock in seconds (BattleSaveData.ElapsedTime). "time" is the clock the Game Over screen shows.</summary>
+        public double? gameTime { get; set; }
         public double? time { get; set; }
         public int? kills { get; set; }
         public bool? cleared { get; set; }
         public List<ItemSnap> balls { get; set; } = new List<ItemSnap>();
         public List<ItemSnap> passives { get; set; } = new List<ItemSnap>();
+        public BabySnap baby { get; set; }
         public List<OfferSnap> offers { get; set; } = new List<OfferSnap>();
         public string startedAt { get; set; }
         public List<string> warnings { get; set; } = new List<string>();
@@ -97,9 +111,16 @@ namespace BallxPitTracker
             for (int i = 0; lv != null && i < lv.Length; i++) { var l = lv[i]; if (l != null) _levelNames[(int)l.Type] = l.Name; }
         }
 
+        // Game names can hold text tags such as "THE BONE{[x]}YARD" (seen in game, Dec 2026): keep the tag's text.
+        static readonly System.Text.RegularExpressions.Regex Tag = new System.Text.RegularExpressions.Regex(@"\{\[([^\]}]*)\]\}");
+        internal static string Clean(string n) => n == null ? null : Tag.Replace(n, "$1").Trim();
+
+        // The game stores levels from 0; it shows them from 1 ("Level 3" in game = Lvl 2). Checked in game, Dec 2026.
+        internal static int Shown(int lvl) => lvl + 1;
+
         static string Lookup(Dictionary<int, string> map, int key, string kind)
         {
-            if (map != null && map.TryGetValue(key, out var n) && !string.IsNullOrEmpty(n)) return n;
+            if (map != null && map.TryGetValue(key, out var n) && !string.IsNullOrEmpty(n)) return Clean(n);
             Warn($"name-{kind}-{key}", $"No {kind} name for type {key} in InfoDB. Sending it as \"{kind}#{key}\".");
             return $"{kind}#{key}";
         }
@@ -157,7 +178,7 @@ namespace BallxPitTracker
             {
                 var lm = LevelMgr.I;
                 var li = lm != null ? lm.CurLevelInfo : null;
-                if (li != null && !string.IsNullOrEmpty(li.Name)) return li.Name;
+                if (li != null && !string.IsNullOrEmpty(li.Name)) return Clean(li.Name);
                 return Lookup(_levelNames, (int)bsd.CurLevel, "stage");
             }, null, snap);
 
@@ -165,7 +186,13 @@ namespace BallxPitTracker
             snap.ngPlus = Try<int?>("BattleSaveData.CurNGPlusLvl", () => bsd.CurNGPlusLvl, null, snap);
             snap.endless = Try<bool?>("BattleSaveData.IsEndless", () => bsd.IsEndless, null, snap);
             snap.level = Try<int?>("BattleSaveData.UpgradeLvl", () => bsd.UpgradeLvl, null, snap);
-            snap.time = Try<double?>("BattleSaveData.ElapsedTime", () => Math.Round(bsd.ElapsedTime, 1), null, snap);
+            // The Game Over screen's "Final Time" is the real time since the run began (16:14 in game where
+            // ElapsedTime said 412.6 s, Dec 2026). ElapsedTime is kept as gameTime.
+            snap.gameTime = Try<double?>("BattleSaveData.ElapsedTime", () => Math.Round(bsd.ElapsedTime, 1), null, snap);
+            snap.time = Try<double?>("BattleSaveData.ElapsedRealTime", () => Math.Round(bsd.ElapsedRealTime, 1), null, snap) ?? snap.gameTime;
+            snap.slotsBalls = Try<int?>("StatUtl.GetMaxHeroes", () => StatUtl.GetMaxHeroes(), null, snap);
+            snap.slotsPassives = Try<int?>("StatUtl.GetMaxPassives", () => StatUtl.GetMaxPassives(), null, snap);
+            snap.baby = Try<BabySnap>("BattleSaveData.Baby*", () => new BabySnap { launches = bsd.BabyNumLaunched, damage = bsd.BabyDamageDealt, kills = bsd.BabyKills }, null, snap);
             snap.kills = Try<int?>("BattleSaveData.NumKills", () => bsd.NumKills, null, snap);
             snap.cleared = Try<bool?>("BattleSaveData.CompletedLevel", () => bsd.CompletedLevel, null, snap);
 
@@ -176,7 +203,7 @@ namespace BallxPitTracker
                 {
                     var h = list[i];
                     if (h == null) continue;
-                    var it = new ItemSnap { name = Lookup(_heroNames, (int)h.Type, "ball"), level = h.Lvl };
+                    var it = new ItemSnap { name = Lookup(_heroNames, (int)h.Type, "ball"), level = Shown(h.Lvl) };
                     var comb = h.CombinedHeroes;
                     for (int j = 0; comb != null && j < comb.Count; j++)
                     {
@@ -196,7 +223,7 @@ namespace BallxPitTracker
                 {
                     var p = list[i];
                     if (p == null) continue;
-                    var it = new ItemSnap { name = Lookup(_passiveNames, (int)p.Type, "passive"), level = p.Lvl };
+                    var it = new ItemSnap { name = Lookup(_passiveNames, (int)p.Type, "passive"), level = Shown(p.Lvl) };
                     var sd = p.StatData;
                     if (sd != null && sd.Count > 0)
                     {
@@ -212,11 +239,14 @@ namespace BallxPitTracker
             Try("LevelUpUI choices", () =>
             {
                 var gm = GameMgr.I;
-                if (gm == null || gm.CurState != GameState.kLevelUp) return false;
+                // level-ups, and the ball and passive picks at the start of a run
+                if (gm == null) return false;
+                var st = gm.CurState;
+                if (st != GameState.kLevelUp && st != GameState.kBonusBall && st != GameState.kBonusPassive) return false;
                 var ui = LevelUpUI.I;
                 if (ui == null) return false;
                 snap.screen = ui.Type.ToString();
-                if (ui.Type != LevelUpType.kNormal) return false;
+                if (ui.Type == LevelUpType.kFuser) return false;     // fusion choices are not picks of new items
                 var ch = ui._choices;
                 for (int i = 0; ch != null && i < ch.Count; i++)
                 {
@@ -224,7 +254,7 @@ namespace BallxPitTracker
                     var inf = c?.Info;
                     if (inf == null) continue;
                     var kind = c.Type == UpgradeType.kHero ? "ball" : c.Type == UpgradeType.kPassive ? "passive" : "other";
-                    snap.offers.Add(new OfferSnap { name = inf.Name, kind = kind, isNew = c.IsNew });
+                    snap.offers.Add(new OfferSnap { name = Clean(inf.Name), kind = kind, isNew = c.IsNew });
                 }
                 return true;
             }, false, snap);

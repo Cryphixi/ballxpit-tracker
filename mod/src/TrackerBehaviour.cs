@@ -64,10 +64,10 @@ namespace BallxPitTracker
             }
 
             // a cheap "did anything but the clock change" key, so the stream isn't flooded
-            var time = snap.time; var kills = snap.kills; var balls = snap.balls;
-            snap.time = null; snap.kills = null;
+            var time = snap.time; var gtime = snap.gameTime; var kills = snap.kills; var balls = snap.balls;
+            snap.time = null; snap.gameTime = null; snap.kills = null;
             var key = JsonSerializer.Serialize(new { snap.inRun, snap.runId, snap.state, snap.screen, snap.hunters, snap.stage, snap.level, b = balls.ConvertAll(b => b.name + b.level + string.Join("+", b.parts)), p = snap.passives.ConvertAll(p => p.name + p.level), o = snap.offers.ConvertAll(o => o.name) });
-            snap.time = time; snap.kills = kills;
+            snap.time = time; snap.gameTime = gtime; snap.kills = kills;
             _last = snap;
             var json = JsonSerializer.Serialize(snap, Json);
             TrackerPlugin.Hub.SetRun(json);
@@ -118,6 +118,7 @@ namespace BallxPitTracker
         public string endedAt { get; set; }
         public string result { get; set; }
         public double? time { get; set; }
+        public double? gameTime { get; set; }
         public string stage { get; set; }
         public System.Collections.Generic.List<string> hunters { get; set; }
         public int? level { get; set; }
@@ -126,13 +127,14 @@ namespace BallxPitTracker
         public int? ngPlus { get; set; }
         public System.Collections.Generic.List<ItemSnap> balls { get; set; }
         public System.Collections.Generic.List<ItemSnap> passives { get; set; }
+        public BabySnap baby { get; set; }
 
         internal static EndOfRun From(RunSnap s) => new EndOfRun
         {
             runId = s.runId, startedAt = s.startedAt, endedAt = DateTime.UtcNow.ToString("o"),
             result = s.cleared == true ? "cleared" : s.cleared == false ? "loss" : null,
-            time = s.time, stage = s.stage, hunters = s.hunters, level = s.level, kills = s.kills,
-            endless = s.endless, ngPlus = s.ngPlus, balls = s.balls, passives = s.passives,
+            time = s.time, gameTime = s.gameTime, stage = s.stage, hunters = s.hunters, level = s.level, kills = s.kills,
+            endless = s.endless, ngPlus = s.ngPlus, balls = s.balls, passives = s.passives, baby = s.baby,
         };
     }
 }
