@@ -86,6 +86,10 @@ A.on = x => S.settings.dlc || !A.isDLC(x);
 /* ============================================================ slots (rule 7: never hard-code 4) */
 A.BASE_SLOTS = { b:4, p:4 };
 A.slotLimits = (chars) => {
+  // while the mod follows this run, the game's own slot counts win (town upgrades add slots)
+  const g = A.MOD && A.MOD.status === "connected" && A.MOD.live;
+  if(g && g.inRun && g.slotsBalls > 0 && S.run && S.run.modRunId === g.runId && chars.join("|") === S.run.chars.join("|"))
+    return { b: g.slotsBalls, p: g.slotsPassives >= 0 ? g.slotsPassives : A.BASE_SLOTS.p };
   let b = A.BASE_SLOTS.b, p = A.BASE_SLOTS.p;
   if(chars.includes("The Ballbearer")){ b = b*2; p = 0; }
   if(chars.includes("The Hoary Hoarder")){ p = p + Math.max(0, b-2); b = 2; }

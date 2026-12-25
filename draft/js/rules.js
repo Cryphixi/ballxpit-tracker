@@ -183,7 +183,8 @@ function make(D, C){
     const ball = b => { const n = nm("ball", b.name), extra = (b.parts || []).map(p => nm("ball", p)).filter(p => p !== n);
       if(extra.length){ const parts = [n, ...extra]; return { n: parts.join(" x "), l: b.level, fused: true, parts }; }
       return { n, l: b.level }; };
-    const normal = !s.screen || s.screen === "kNormal";
+    // level-ups and the ball/passive picks that open a run; not the fusion screen
+    const normal = !s.screen || /^(kNormal|kBonusBall|kBonusPassive)$/.test(s.screen);
     return {
       chars: (s.hunters || []).map(h => nm("hunter", h)),
       balls: (s.balls || []).map(ball),
@@ -200,7 +201,8 @@ function make(D, C){
     return { id: Date.parse(e.endedAt) || Date.now(), modRunId: e.runId, startedAt: e.startedAt || null, endedAt: e.endedAt || new Date().toISOString(),
       hunters: r.chars, stage: r.stage || "", result: e.result === "cleared" ? "cleared" : e.result === "loss" ? "loss" : "", time: clock(e.time),
       balls: r.balls.map((b, i) => ({ n: b.n, dmg: e.balls[i].damage != null ? String(e.balls[i].damage) : "", conf: null })),
-      pas: r.pas, made: [], source: "mod", unknown: r.unknown };
+      pas: r.pas, made: [], source: "mod", unknown: r.unknown,
+      ...(e.baby && e.baby.damage != null ? { baby: String(e.baby.damage) } : {}) };   // shown, not learned from: baby balls aren't a pick
   }
 
   /* ---------------- Team Builder scoring, ported from the live site (index.html on main) */

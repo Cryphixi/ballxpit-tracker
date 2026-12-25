@@ -172,7 +172,7 @@ function checkStep(){
   return `<div class="cols"><div class="col"><section class="fr" aria-labelledby="ck-h">
     <h2 id="ck-h">Log a finished run</h2>${stepper()}
     ${L.img ? `<div class="card shot-row"><img src="${L.img}" alt="Your end-of-run screenshot"><p class="small">Type each ball's damage from your picture. Reading numbers from pictures comes later; nothing leaves your device.</p></div>` : ""}
-    ${e.source === "mod" ? `<div class="note ok"><b>From the mod.</b> These numbers came from the game. If you change one, the game's number still wins when the mod sends it again.</div>` : ""}
+    ${e.source === "mod" ? `<div class="note ok"><b>From the mod.</b> These numbers came from the game. If you change one, the game's number still wins when the mod sends it again.${e.baby ? ` Baby balls did ${Number(e.baby).toLocaleString("en-US")} damage together. They aren't a ball you pick, so they aren't listed below.` : ""}</div>` : ""}
     ${A.teamRow(e.hunters, { size:"sm" })}
     <div class="tiles g2">
       <label class="field">Stage<select class="input" id="lg-stage"><option value="">Choose a stage</option>${stages.map(s=>`<option ${e.stage===s.name?"selected":""}>${esc(s.name)}</option>`).join("")}</select></label>

@@ -28,7 +28,9 @@ function make(D, C, R){
   const EPAS = Object.fromEntries(D.evolvedPassives.map(e => [e.name, e]));
   const byName = Object.fromEntries([...D.baseBalls, ...D.basePassives, ...D.evolvedBalls, ...D.evolvedPassives].map(x => [x.name, x]));
 
-  const clone = s => ({ chars: s.chars.slice(), goals: (s.goals||[]).slice(), focus: s.focus || null,
+  // s.slots, when given, are the run's real slot counts (from the game); otherwise they come from the team
+  const limOf = s => s.slots || R.slotLimits(s.chars);
+  const clone = s => ({ chars: s.chars.slice(), goals: (s.goals||[]).slice(), focus: s.focus || null, slots: s.slots || null,
     balls: s.balls.map(b => Object.assign({}, b, b.parts ? { parts: b.parts.slice() } : {})), pas: (s.pas||[]).map(p => Object.assign({}, p)) });
   const isPassiveName = n => BASE_PAS_SET.has(n) || !!EPAS[n];
   const maxLvl = (x, opts) => x.fused && opts.furnace ? 5 : 3;
@@ -38,7 +40,7 @@ function make(D, C, R){
 
   /* ------------------------------------------------------------ legal actions */
   function takeOptions(s, opts){
-    const on = opts.on || (() => true), lim = R.slotLimits(s.chars), out = [];
+    const on = opts.on || (() => true), lim = limOf(s), out = [];
     s.balls.concat(s.pas).forEach(x => { if(x.l < maxLvl(x, opts) && !x.fused) out.push(x.n); });
     if(s.balls.length < lim.b) BASE_BALLS.forEach(n => { if(on(byName[n]) && !find(s, n)) out.push(n); });
     if(s.pas.length < lim.p) BASE_PAS.forEach(n => { if(on(byName[n]) && !find(s, n)) out.push(n); });
@@ -79,7 +81,7 @@ function make(D, C, R){
   }
   // independent check used by the tests and as a guard before a plan is shown
   function isLegal(s, a, opts){
-    const lim = R.slotLimits(s.chars), on = opts.on || (() => true);
+    const lim = limOf(s), on = opts.on || (() => true);
     if(a.t === "take"){
       const x = find(s, a.n);
       if(x) return !x.fused && x.l < maxLvl(x, opts);

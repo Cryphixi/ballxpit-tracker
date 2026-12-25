@@ -174,6 +174,12 @@ test("learning: the planner uses the blended power it is given", () => {
   assert.equal(R.blendPower(100, { runs: 3, power: 300 }).power, 200);
 });
 
+test("slots from the game: with 5 ball slots (town upgrades, seen in game) a fifth ball is legal, with the team's 4 it isn't", () => {
+  const st = { chars: ["The Warrior"], balls: [ball("Bleed", 3), ball("Poison", 3), ball("Dark", 3), ball("Earthquake", 3)], pas: [], goals: [] };
+  assert.equal(P.isLegal(st, { t: "take", n: "Iron" }, {}), false);
+  assert.equal(P.isLegal(Object.assign({}, st, { slots: { b: 5, p: 5 } }), { t: "take", n: "Iron" }, {}), true);
+});
+
 test("fast enough for a phone: one search under 150 ms", () => {
   const st = { chars: WS, balls: [ball("Bleed", 3), ball("Iron", 3), ball("Burn", 2)], pas: [ball("Magic Staff", 1)], goals: ["Hemorrhage", "Nuclear Bomb"] };
   P.search(st, { depth: 4, beam: 10 });

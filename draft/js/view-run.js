@@ -161,7 +161,7 @@ function currentRunPanel(){
   </section>`;
 }
 /* the planner looks ahead from the run as it is now (handoff section 6, layer 3) */
-A.planState = (run = S.run) => ({ chars: run.chars, balls: run.balls, pas: run.pas, goals: (run.goals||[]).concat(run.pgoals||[]) });
+A.planState = (run = S.run) => ({ chars: run.chars, slots: A.slotLimits(run.chars), balls: run.balls, pas: run.pas, goals: (run.goals||[]).concat(run.pgoals||[]) });
 A.planOpts = (extra = {}) => Object.assign({ on: A.on, power: A.powerOf || C.power, furnace: !!S.settings.furnace, depth: 4, beam: 10 }, extra);
 // rank names by the planner's expected value; the coach's scorePick still writes the reason in words
 // re-rank only when the run, the offer, the goals or the settings change (a phone re-renders on every tap)
