@@ -1,7 +1,7 @@
 /* Service worker: caches the app shell, game data and every sprite for offline use.
    Shell and data: network first, fall back to cache (so updates arrive when online).
    Sprites: cache first (they never change). Bump VERSION when shell files change. */
-const VERSION = "bxp-v3";
+const VERSION = "bxp-v4";
 const SHELL = [
   "./", "./index.html", "./app.css", "./manifest.json",
   "./coach.js", "./js/rules.js", "./js/planner.js", "./js/core.js", "./js/qr.js", "./js/mod.js", "./js/view-run.js", "./js/view-plan.js",

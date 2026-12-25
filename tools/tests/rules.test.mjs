@@ -232,6 +232,14 @@ test("mod: a fused ball keeps its parts, and reactor screens don't count as offe
   same(r.offered, []);
 });
 
+test("mod: the picks that open a run count as offers, and names as the game writes them match (seen in game)", () => {
+  const r = R.fromModRun({ hunters: ["The Warrior"], stage: "THE BONE{[x]}YARD", screen: "kBonusBall", balls: [{ name: "Bleed", level: 3, parts: [] }],
+    offers: [{ name: "Poison", kind: "ball" }, { name: "Turret", kind: "passive" }, { name: "Gold", kind: "other" }] });
+  assert.equal(r.stage, "The BONExYARD");
+  same(r.offered, ["Poison", "Turret"]);
+  same(R.fromModRun({ hunters: ["The Warrior"], screen: "kBonusPassive", balls: [], offers: [{ name: "Slingshot", kind: "passive" }] }).offered, ["Slingshot"]);
+});
+
 test("mod: end-of-run stats become a Check-step entry, and the same game run is a duplicate", () => {
   const end = { runId: "abc-1", startedAt: "2026-12-20T19:00:00.000Z", endedAt: "2026-12-20T19:21:40.000Z", result: "cleared", time: 1300.5, stage: "The BONExYARD",
     hunters: ["The Warrior"], balls: [{ name: "Hemorrhage", level: 3, damage: 98123 }, { name: "Burn", level: 3, damage: 0 }], passives: [{ name: "Dynamite", level: 3 }] };
