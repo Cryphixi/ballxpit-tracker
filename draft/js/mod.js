@@ -186,8 +186,11 @@ M.syncHistory = async () => {
   if(syncing){ again = true; return; }
   syncing = true;
   try {
+    const local = () => JSON.stringify([S.runs, M.deleted()]), sent = local();
     const r = await call("/history", { method:"POST", body:{ runs:S.runs, deleted:M.deleted() }, timeout:10000 });
     if(!r.ok || !r.json || !Array.isArray(r.json.runs)) return;
+    // a run was saved, edited or deleted while waiting: this answer doesn't know about it, so sync again instead of applying it
+    if(local() !== sent){ again = true; return; }
     const gone = new Set((r.json.deleted || []).map(String));
     const have = new Set(S.runs.map(x => String(x.id)));
     const merged = r.json.runs.filter(x => x && !gone.has(String(x.id)));
