@@ -38,7 +38,10 @@ is left out.
 | `Heroes` | `List<HeroInst>` | `balls` |
 | `Passives` | `List<PassiveInst>` | `passives` |
 | `UpgradeLvl` | int | `level` (player level) |
-| `ElapsedTime` | float (seconds) | `time` |
+| `ElapsedRealTime` | float (seconds) | `time`: expected to be the Game Over screen's "Final Time" (**unconfirmed**, see below) |
+| `ElapsedTime` | float (seconds) | `gameTime` (stops on menus; the screen's DPS column divides by it) |
+| `BabyNumLaunched`, `BabyDamageDealt`, `BabyKills` | int | `baby` (the baby-ball row on the Game Over screen) |
+| `StatUtl.GetMaxHeroes()`, `StatUtl.GetMaxPassives()` | static int getters | `slotsBalls`, `slotsPassives` |
 | `NumKills` | int | `kills` |
 | `CompletedLevel` | bool | `cleared`, end `result` |
 | `IsEndless` | bool | `endless` |
@@ -58,7 +61,7 @@ The mod removes repeats either way.
 
 | Class | Member | Kind | Used for |
 |---|---|---|---|
-| `UpgradeInst<T>` (base of both) | `Lvl` (int) | field | `level` |
+| `UpgradeInst<T>` (base of both) | `Lvl` (int) | field | `level` = `Lvl + 1` (the game stores levels from 0 and shows them from 1) |
 | `UpgradeInst<T>` | `CombinedHeroes` (`List<HeroType>`) | field | `parts` of a fused ball |
 | `HeroInst` | `Type` (`HeroType`) | field | ball name |
 | `HeroInst` | `StatData` (`List<HeroStatData>`) | field | damage, launches, kills |
@@ -67,8 +70,15 @@ The mod removes repeats either way.
 | `PassiveInst` | `StatData` (`List<PassiveStatData>`) | field | |
 | `PassiveStatData` | `BonusDamage` (int) | field | passive `damage` |
 
-**Unconfirmed until tested in game:**
-- That the damage sum matches the number on the game-over screen (`GameOverBallStatItem.TxtDamage`).
+**Confirmed in game** (solo Warrior, The BONExYARD+, 21 Dec 2026, a loss):
+- Damage and launches of all five balls matched the Game Over screen exactly; so did kills and the result.
+- Levels: `Lvl` 2 is shown as "Level 3", for balls and passives.
+- Offers, hunter and stage names matched the screen. Names can contain tags (`THE BONE{[x]}YARD`); the mod keeps the text inside.
+- The save had 5 ball and 5 passive slots, not 4.
+
+**Unconfirmed:**
+- `ElapsedRealTime`: in that run `ElapsedTime` was 412.6 s while the screen said 16:14, so `time` was switched to this field afterwards.
+- Passive damage can differ slightly: Turret 118,986 against 118,942 on screen, Slingshot 23,140 against 23,048. Spiked Collar and Bandage Roll matched. Cause unknown.
 - Whether `CombinedHeroes` lists every fused part or only the added ones. The mod sends what it finds; the site joins it with the ball's own name.
 
 ## Names (`InfoDB.I`)
@@ -91,7 +101,7 @@ as it is and labels it "not in the tracker's data".
 | Class | Member | Kind | Used for |
 |---|---|---|---|
 | `LevelUpUI` | `static I` | field | |
-| `LevelUpUI` | `Type` (`LevelUpType`: `kNormal kFuser kBonusBall kBonusPassive`) | field | offers are read only on `kNormal` screens; sent as `screen` |
+| `LevelUpUI` | `Type` (`LevelUpType`: `kNormal kFuser kBonusBall kBonusPassive`) | field | offers are read on every type but `kFuser`; sent as `screen` |
 | `LevelUpUI` | `_choices` (`List<UpgradeChoice>`) | field | the offered items |
 | `UpgradeChoice` | `Type` (`UpgradeType`: `kHero kPassive kPet`) | field | `kind` |
 | `UpgradeChoice` | `Info` (`UpgradeInfo`) | field | `name` |
