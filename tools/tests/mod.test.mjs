@@ -73,6 +73,8 @@ for(const [label, viewport] of [["desktop", { width: 1280, height: 800 }], ["pho
     assert.match(t1, /Iron/); assert.match(t1, /Burn/);
     for(let i = 0; i < 5; i++) await ctl("step");   // through the Fusion Reactor screen to the evolution
     await p.waitForFunction(() => APP.S.run.balls.some(b => b.n === "Hemorrhage"));
+    await p.evaluate(() => { location.hash = "#run"; });
+    await until(p, /Balls\s*\d+\s*\/\s*5/);        // the game's 5 slots, not the default 4
     const run = await p.evaluate(() => APP.S.run);
     assert.deepEqual(run.chars, ["The Warrior"]);
     assert.ok(run.made.includes("Hemorrhage"), "the evolution the game made counts as made");
@@ -86,6 +88,7 @@ for(const [label, viewport] of [["desktop", { width: 1280, height: 800 }], ["pho
     await p.click('[data-act="log-src"][data-src="mod"]');
     await until(p, /From the mod/);
     assert.equal(await p.inputValue('[data-dmg="0"]'), "98123");
+    await until(p, /Baby balls did 41,234 damage/);
     assert.equal(await p.inputValue("#lg-stage"), "The BONExYARD");
     assert.equal(await p.inputValue("#lg-result"), "cleared");
     assert.equal(await p.inputValue("#lg-time"), "21:41");
@@ -171,4 +174,22 @@ test("not connected: a clear message when no mod answers, and a stale token asks
   await until(q, /no longer knows this browser/);
   assert.equal(await q.evaluate(() => APP.S.settings.mod.token), null);
   await q.done();
+});
+
+test("a run saved or deleted while a history sync is in flight is not lost", async () => {
+  await freshMock();
+  const p = await open(`http://127.0.0.1:${SITE}/draft/index.html?nosw#log/mod`, { "bxp-settings-v1": { mod: { port: MOCK } }, "bxp-tracker-team-v1": ["the-warrior", null] }, { width: 1280, height: 800 });
+  await pair(p);
+  const run = (id, dmg) => ({ id, endedAt: new Date(id).toISOString(), hunters: ["The Warrior"], stage: "The BONExYARD", result: "loss", time: "5:00", balls: [{ n: "Bleed", dmg: String(dmg) }], pas: [], made: [], source: "typed" });
+  await p.evaluate(r => APP.saveLogEntry(r, "new"), run(1766000000000, 10));
+  await poll(async () => await historyCount() === 1);
+  // hold the next sync's answer until after the player has saved one run and deleted another
+  let release; const held = new Promise(r => release = r); let sent = false, first = true;
+  await p.route("**/history", async route => { if(first && route.request().method() === "POST"){ first = false; const res = await route.fetch(); sent = true; await held; return route.fulfill({ response: res }); } return route.continue(); });
+  await p.evaluate(() => { APP.MOD.syncHistory(); });
+  await poll(async () => sent);
+  await p.evaluate(r => { APP.saveLogEntry(r, "new"); APP.S.runs = APP.S.runs.filter(x => x.id !== 1766000000000); APP.MOD.noteDeleted(1766000000000); }, run(1766000100000, 20));
+  release();
+  await poll(async () => { const h = (await ctl("history")).runs; return h.length === 1 && h[0].id === 1766000100000; });
+  await p.waitForFunction(() => APP.S.runs.length === 1 && APP.S.runs[0].id === 1766000100000, null, { timeout: 5000 });
 });

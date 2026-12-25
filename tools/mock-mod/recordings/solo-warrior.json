@@ -7,6 +7,8 @@
    "run": {
     "protocol": 1,
     "inRun": true,
+    "slotsBalls": 5,
+    "slotsPassives": 5,
     "runId": "5eed0001-1766257200000",
     "state": "kPlaying",
     "hunters": [
@@ -40,6 +42,8 @@
    "run": {
     "protocol": 1,
     "inRun": true,
+    "slotsBalls": 5,
+    "slotsPassives": 5,
     "runId": "5eed0001-1766257200000",
     "state": "kLevelUp",
     "hunters": [
@@ -90,6 +94,8 @@
    "run": {
     "protocol": 1,
     "inRun": true,
+    "slotsBalls": 5,
+    "slotsPassives": 5,
     "runId": "5eed0001-1766257200000",
     "state": "kPlaying",
     "hunters": [
@@ -131,6 +137,8 @@
    "run": {
     "protocol": 1,
     "inRun": true,
+    "slotsBalls": 5,
+    "slotsPassives": 5,
     "runId": "5eed0001-1766257200000",
     "state": "kLevelUp",
     "hunters": [
@@ -189,6 +197,8 @@
    "run": {
     "protocol": 1,
     "inRun": true,
+    "slotsBalls": 5,
+    "slotsPassives": 5,
     "runId": "5eed0001-1766257200000",
     "state": "kPlaying",
     "hunters": [
@@ -237,6 +247,8 @@
    "run": {
     "protocol": 1,
     "inRun": true,
+    "slotsBalls": 5,
+    "slotsPassives": 5,
     "runId": "5eed0001-1766257200000",
     "state": "kLevelUp",
     "hunters": [
@@ -286,6 +298,8 @@
    "run": {
     "protocol": 1,
     "inRun": true,
+    "slotsBalls": 5,
+    "slotsPassives": 5,
     "runId": "5eed0001-1766257200000",
     "state": "kPlaying",
     "hunters": [
@@ -326,6 +340,8 @@
    "run": {
     "protocol": 1,
     "inRun": true,
+    "slotsBalls": 5,
+    "slotsPassives": 5,
     "runId": "5eed0001-1766257200000",
     "state": "kPlaying",
     "hunters": [
@@ -374,6 +390,8 @@
    "run": {
     "protocol": 1,
     "inRun": true,
+    "slotsBalls": 5,
+    "slotsPassives": 5,
     "runId": "5eed0001-1766257200000",
     "state": "kGameOver",
     "hunters": [
@@ -440,6 +458,11 @@
   "ngPlus": 0,
   "result": "cleared",
   "time": 1300.5,
+  "baby": {
+   "launches": 900,
+   "damage": 41234,
+   "kills": 60
+  },
   "level": 11,
   "kills": 2210,
   "balls": [
