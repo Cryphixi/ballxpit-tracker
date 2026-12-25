@@ -1,5 +1,5 @@
 // Screenshots every screen at four sizes and checks for sideways scroll, clipped text, small touch targets and console errors.
-// node shots.mjs [--only=name] [--sizes=390x844,...]  Output: tools/out/shots/*.png and tools/out/shots/report.json
+// node shots.mjs [--only=name] [--sizes=390x844,...] [--port=8767, to run several at once]  Output: tools/out/shots/*.png and tools/out/shots/report.json
 import { launch } from "./browser.mjs";
 import { serve } from "./serve.mjs";
 import fs from "node:fs";
@@ -40,7 +40,7 @@ const SCREENS = [
     "A.startLog('manual');const e=A.logDraft.entry;e.balls[0].dmg='48,810';e.balls[1].dmg='31,940';e.balls[2].dmg='9120';e.balls[2].conf=0.6"],
   ["std-font", "#run", { ...base, "bxp-run-v1": RUN, "bxp-settings-v1": { font:"std", dlc:true, teamMode:"duo" } }]
 ].filter(s => !args.only || args.only.split(",").includes(s[0]));
-const srv = await serve(8767);
+const PORT = +(args.port || 8767), srv = await serve(PORT);
 const browser = await launch();
 const report = [];
 for(const [w,h] of SIZES){
@@ -52,7 +52,7 @@ for(const [w,h] of SIZES){
     page.on("console", m => { if(m.type() === "error") errors.push(m.text()); });
     page.on("dialog", d => d.accept());
     await page.addInitScript(s => { if(sessionStorage.getItem("seeded")) return; localStorage.clear(); for(const [k,v] of Object.entries(s)) localStorage.setItem(k, JSON.stringify(v)); sessionStorage.setItem("seeded","1"); }, store);
-    const t0 = Date.now(); await page.goto(`http://127.0.0.1:8767/draft/index.html?nosw${hash}`, { waitUntil:"domcontentloaded", timeout:20000 }); await page.waitForLoadState("load", { timeout:8000 }).catch(()=>{});
+    const t0 = Date.now(); await page.goto(`http://127.0.0.1:${PORT}/draft/index.html?nosw${hash}`, { waitUntil:"domcontentloaded", timeout:20000 }); await page.waitForLoadState("load", { timeout:8000 }).catch(()=>{});
     if(js){ await page.evaluate(`(()=>{const A=window.APP;${js};A.refresh();})()`); }
     await page.evaluate(() => document.fonts.ready);
     await page.evaluate(async () => { const imgs = [...document.images]; imgs.forEach(i => i.loading = "eager"); await Promise.all(imgs.map(i => i.complete ? 0 : new Promise(r => { i.addEventListener("load", r); i.addEventListener("error", r); setTimeout(r, 3000); }))); });
@@ -84,7 +84,7 @@ for(const [w,h] of SIZES){
   }
   await ctx.close();
 }
-fs.writeFileSync(OUT + "report.json", JSON.stringify(report, null, 2));
+fs.writeFileSync(OUT + `report${args.port ? "-" + args.port : ""}.json`, JSON.stringify(report, null, 2));
 await browser.close(); srv.close();
 const failed = report.filter(r => r.sideways || r.clipped.length || r.errors.length).length;
 console.log(`\n${report.length} screenshots, ${failed} with layout problems or errors.`);
