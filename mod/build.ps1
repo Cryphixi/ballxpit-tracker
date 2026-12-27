@@ -17,6 +17,8 @@ $out = Join-Path $here "dist\BallxPitTracker"
 if (Test-Path $out) { Remove-Item -Recurse -Force $out }
 New-Item -ItemType Directory -Force "$out\site" | Out-Null
 Copy-Item "$here\bin\Release\BallxPitTracker.dll" $out
+Copy-Item "$repo\LICENSE" "$out\LICENSE.txt"
+Copy-Item "$here\README.md" $out
 
 # The site copy keeps the repo layout, so its relative paths work unchanged.
 foreach ($dir in @("draft", "data", "img")) {
@@ -25,6 +27,12 @@ foreach ($dir in @("draft", "data", "img")) {
 New-Item -ItemType Directory -Force "$out\site\design-system" | Out-Null
 Copy-Item "$repo\design-system\tokens.css" "$out\site\design-system\"
 Get-ChildItem -Recurse -Force $out -Include "Thumbs.db", "desktop.ini", ".DS_Store" | Remove-Item -Force
+
+# Nothing in the download may name this PC's user folder.
+$user = [regex]::Escape("\Users\$env:USERNAME\")
+$leaks = Get-ChildItem -Recurse -File $out -Include *.dll, *.js, *.css, *.html, *.json, *.md, *.txt | Where-Object {
+  [Text.Encoding]::GetEncoding(28591).GetString([IO.File]::ReadAllBytes($_.FullName)) -match $user }
+if ($leaks) { throw "These files contain your user folder: $($leaks.FullName -join ', ')" }
 
 Write-Host "Packed: $out"
 if ($Install) {

@@ -12,7 +12,7 @@ leaves that piece out. It does not crash the game.
 ## Install
 
 1. Install [BepInEx 6 bleeding-edge for IL2CPP](https://builds.bepinex.dev/projects/bepinex_be) in the game folder,
-   and start the game once so BepInEx builds its files.
+   and start the game once so BepInEx builds its files. Tested with **6.0.0-be.794** (Windows x64); other builds may not work.
 2. Copy the `BallxPitTracker` folder (the DLL and its `site` folder) into `BALLxPIT/BepInEx/plugins/`.
 3. Start the game. The first time, Windows may ask whether the game can use your network. Allow
    **Private networks** if you want to use a phone; skip it if you only use the PC.
@@ -20,6 +20,12 @@ leaves that piece out. It does not crash the game.
 **If no mod loads** (no new `BepInEx/LogOutput.log`): start the game from Steam, not by opening `Balls.exe`.
 When `Balls.exe` is opened while Steam is closed, the game starts Steam, and Steam then carries a
 setting that tells BepInEx to stay off for every later launch. Quit Steam fully, open it again, and start the game from it.
+
+## Your network
+
+With the default settings the mod listens on your home network, so a phone can connect. Anyone on that network can
+open its page, but reading runs needs a code shown in the game. The connection is plain `http`, so don't use it on
+public Wi-Fi. For this PC only, set `Server.AllowLan` to `false`. The mod sends nothing to the internet.
 
 ## Connect
 
@@ -61,7 +67,7 @@ Needs the .NET SDK (6 or later) and the game with BepInEx installed (for `BepInE
 ```
 
 `dotnet build -c Release` builds only the DLL. The game classes and fields it reads are listed in
-[GAME-HOOKS.md](GAME-HOOKS.md). After a game update, launch the game once, rebuild, and recheck that list.
+`mod/GAME-HOOKS.md` in the repository. After a game update, launch the game once, rebuild, and recheck that list.
 
 ## Protocol (version 1)
 
@@ -74,14 +80,25 @@ Plain HTTP on `Port`. Data endpoints need `Authorization: Bearer TOKEN`, or `?to
 | `POST /pair {code, device}` | `{token}`, or 403 `wrong-code`, `too-many` (after 5 wrong tries), `no-code` |
 | `POST /unpair` | forgets this token |
 | `GET /run` | the run being played (see `RunSnap` in `src/GameReader.cs`) |
-| `GET /runs/last` | the latest end-of-run record, or 404 |
+| `GET /runs/last` | the latest end-of-run record (see `EndOfRun` in `src/TrackerBehaviour.cs`), or 404 |
 | `GET /events` | Server-Sent Events: `run` on every change (and every 5 s), `end` when a run ends |
 | `GET /history`, `POST /history {runs, deleted}` | the shared history, merged by run id; the newer `updatedAt` wins |
 | anything else | a file from the site copy |
+
+Some fields need a word. A field the game can't give is left out.
+
+| Field | Meaning |
+|---|---|
+| `level` of a ball or passive | as shown in the game, from 1 |
+| `slotsBalls`, `slotsPassives` | how many balls and passives this save can hold in a run |
+| `offers`, `screen` | the cards on a level-up (`kNormal`) or on the picks that open a run (`kBonusBall`, `kBonusPassive`) |
+| `time`, `gameTime` | seconds. `time` is the game's Final Time and stops when the run ends; `gameTime` stops on menus |
+| `baby` | `{launches, damage}` of all baby balls together |
+| `merged` | balls used up by an evolution or fusion, with the damage they did before it. `into` is the `id` of the ball they became |
 
 ## Testing without the game
 
 - `tools/mock-mod/server.mjs` (`npm run mock` in `tools/`) speaks the same protocol and replays a
   recorded run from `tools/mock-mod/recordings/`.
 - `mod/harness` runs the mod's real server, pairing and history code outside the game; `tools/tests/mod-real.test.mjs` drives the site against it.
-- Neither proves the game reading (`GameReader.cs`). That needs one real run in game; see `TESTING.md`.
+- Neither proves the game reading (`GameReader.cs`). That needs a real run in the game.
