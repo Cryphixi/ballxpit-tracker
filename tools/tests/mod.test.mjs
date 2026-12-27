@@ -54,7 +54,7 @@ async function pair(p){
 for(const [label, viewport] of [["desktop", { width: 1280, height: 800 }], ["phone", { width: 390, height: 844 }]]){
   test(`${label}: pair, follow a run live, then send its end-of-run stats to the Check step`, async () => {
     await freshMock();
-    const p = await open(`http://127.0.0.1:${SITE}/draft/index.html?nosw#log/mod`, settings, viewport);
+    const p = await open(`http://127.0.0.1:${SITE}/index.html?nosw#log/mod`, settings, viewport);
     assert.match(await text(p), /Not connected/);
     await pair(p);
     assert.equal(await p.$$eval("#top-pills .pill.ok", els => els.length), 1, "the header shows the Mod pill");
@@ -119,7 +119,7 @@ for(const [label, viewport] of [["desktop", { width: 1280, height: 800 }], ["pho
 test("a run planned on the site is adopted by the mod, and the game's balls replace typed ones", async () => {
   await freshMock();
   const store = Object.assign({}, settings, { "bxp-run-v1": { id: 42, start: new Date().toISOString(), chars: ["The Warrior"], balls: [{ n: "Bleed", l: 2 }, { n: "Burn", l: 1 }], pas: [], offered: [], made: [], picks: [], goals: ["Hemorrhage"], pgoals: [], focus: null } });
-  const p = await open(`http://127.0.0.1:${SITE}/draft/index.html?nosw#log/mod`, store, { width: 390, height: 844 });
+  const p = await open(`http://127.0.0.1:${SITE}/index.html?nosw#log/mod`, store, { width: 390, height: 844 });
   await pair(p);
   await ctl("step");
   await p.waitForFunction(() => APP.S.run.modRunId);
@@ -133,7 +133,7 @@ test("a run planned on the site is adopted by the mod, and the game's balls repl
 test("phone copy served by the mod: pairs on its own address and sees history logged on the PC", async () => {
   await freshMock();
   // the PC logs a run
-  const pc = await open(`http://127.0.0.1:${SITE}/draft/index.html?nosw#log/mod`, settings, { width: 1280, height: 800 });
+  const pc = await open(`http://127.0.0.1:${SITE}/index.html?nosw#log/mod`, settings, { width: 1280, height: 800 });
   await pair(pc);
   await ctl("end");
   await pc.waitForFunction(() => APP.MOD.lastEnd);
@@ -146,7 +146,7 @@ test("phone copy served by the mod: pairs on its own address and sees history lo
 
   // the phone opens the mod's own copy of the site (same address as the mod)
   // (a real phone opens it at the PC's network address; here it's 127.0.0.1, so the port tells the page)
-  const phone = await open(`http://127.0.0.1:${MOCK}/draft/index.html?nosw#log/mod`, { "bxp-tracker-team-v1": ["the-warrior", null], "bxp-settings-v1": { mod: { port: MOCK } } }, { width: 390, height: 844 });
+  const phone = await open(`http://127.0.0.1:${MOCK}/index.html?nosw#log/mod`, { "bxp-tracker-team-v1": ["the-warrior", null], "bxp-settings-v1": { mod: { port: MOCK } } }, { width: 390, height: 844 });
   await phone.waitForFunction(() => APP.MOD.sameOrigin === true);
   await pair(phone);
   assert.match(await text(phone), /mod's own copy/);
@@ -166,12 +166,12 @@ test("phone copy served by the mod: pairs on its own address and sees history lo
 
 test("not connected: a clear message when no mod answers, and a stale token asks to pair again", async () => {
   if(mock){ await mock.close(); mock = null; }
-  const p = await open(`http://127.0.0.1:${SITE}/draft/index.html?nosw#log/mod`, settings, { width: 390, height: 844 });
+  const p = await open(`http://127.0.0.1:${SITE}/index.html?nosw#log/mod`, settings, { width: 390, height: 844 });
   await p.click('[data-act="mod-find"]');
   await until(p, /No mod answered at 127\.0\.0\.1:47990/);
   await p.done();
   await freshMock();
-  const q = await open(`http://127.0.0.1:${SITE}/draft/index.html?nosw#log/mod`, { "bxp-settings-v1": { mod: { paired: true, token: "stale", port: MOCK } } }, { width: 390, height: 844 });
+  const q = await open(`http://127.0.0.1:${SITE}/index.html?nosw#log/mod`, { "bxp-settings-v1": { mod: { paired: true, token: "stale", port: MOCK } } }, { width: 390, height: 844 });
   await until(q, /no longer knows this browser/);
   assert.equal(await q.evaluate(() => APP.S.settings.mod.token), null);
   await q.done();
@@ -179,7 +179,7 @@ test("not connected: a clear message when no mod answers, and a stale token asks
 
 test("a run saved or deleted while a history sync is in flight is not lost", async () => {
   await freshMock();
-  const p = await open(`http://127.0.0.1:${SITE}/draft/index.html?nosw#log/mod`, { "bxp-settings-v1": { mod: { port: MOCK } }, "bxp-tracker-team-v1": ["the-warrior", null] }, { width: 1280, height: 800 });
+  const p = await open(`http://127.0.0.1:${SITE}/index.html?nosw#log/mod`, { "bxp-settings-v1": { mod: { port: MOCK } }, "bxp-tracker-team-v1": ["the-warrior", null] }, { width: 1280, height: 800 });
   await pair(p);
   const run = (id, dmg) => ({ id, endedAt: new Date(id).toISOString(), hunters: ["The Warrior"], stage: "The BONExYARD", result: "loss", time: "5:00", balls: [{ n: "Bleed", dmg: String(dmg) }], pas: [], made: [], source: "typed" });
   await p.evaluate(r => APP.saveLogEntry(r, "new"), run(1766000000000, 10));
@@ -197,7 +197,7 @@ test("a run saved or deleted while a history sync is in flight is not lost", asy
 
 test("a history sync that fails is tried again by itself", async () => {
   await freshMock();
-  const p = await open(`http://127.0.0.1:${SITE}/draft/index.html?nosw#log/mod`, { "bxp-settings-v1": { mod: { port: MOCK } }, "bxp-tracker-team-v1": ["the-warrior", null] }, { width: 1280, height: 800 });
+  const p = await open(`http://127.0.0.1:${SITE}/index.html?nosw#log/mod`, { "bxp-settings-v1": { mod: { port: MOCK } }, "bxp-tracker-team-v1": ["the-warrior", null] }, { width: 1280, height: 800 });
   await pair(p);
   await p.waitForFunction(() => APP.MOD.shared === 0);
   let failed = 0; await p.route("**/history", route => failed < 1 && route.request().method() === "POST" ? (failed++, route.abort()) : route.continue());
@@ -209,7 +209,7 @@ test("a history sync that fails is tried again by itself", async () => {
 
 test("a run saved while the connection is down reaches the mod when it comes back", async () => {
   await freshMock();
-  const p = await open(`http://127.0.0.1:${SITE}/draft/index.html?nosw#log/mod`, { "bxp-settings-v1": { mod: { port: MOCK } }, "bxp-tracker-team-v1": ["the-warrior", null] }, { width: 1280, height: 800 });
+  const p = await open(`http://127.0.0.1:${SITE}/index.html?nosw#log/mod`, { "bxp-settings-v1": { mod: { port: MOCK } }, "bxp-tracker-team-v1": ["the-warrior", null] }, { width: 1280, height: 800 });
   await pair(p);
   await p.waitForFunction(() => APP.MOD.shared === 0);
   await mock.close();

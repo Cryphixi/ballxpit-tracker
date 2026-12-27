@@ -52,7 +52,7 @@ for(const [w,h] of SIZES){
     page.on("console", m => { if(m.type() === "error") errors.push(m.text()); });
     page.on("dialog", d => d.accept());
     await page.addInitScript(s => { if(sessionStorage.getItem("seeded")) return; localStorage.clear(); for(const [k,v] of Object.entries(s)) localStorage.setItem(k, JSON.stringify(v)); sessionStorage.setItem("seeded","1"); }, store);
-    const t0 = Date.now(); await page.goto(`http://127.0.0.1:${PORT}/draft/index.html?nosw${hash}`, { waitUntil:"domcontentloaded", timeout:20000 }); await page.waitForLoadState("load", { timeout:8000 }).catch(()=>{});
+    const t0 = Date.now(); await page.goto(`http://127.0.0.1:${PORT}/index.html?nosw${hash}`, { waitUntil:"domcontentloaded", timeout:20000 }); await page.waitForLoadState("load", { timeout:8000 }).catch(()=>{});
     if(js){ await page.evaluate(`(()=>{const A=window.APP;${js};A.refresh();})()`); }
     await page.evaluate(() => document.fonts.ready);
     await page.evaluate(async () => { const imgs = [...document.images]; imgs.forEach(i => i.loading = "eager"); await Promise.all(imgs.map(i => i.complete ? 0 : new Promise(r => { i.addEventListener("load", r); i.addEventListener("error", r); setTimeout(r, 3000); }))); });

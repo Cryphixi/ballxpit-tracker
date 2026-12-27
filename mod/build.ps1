@@ -21,8 +21,8 @@ Copy-Item "$repo\LICENSE" "$out\LICENSE.txt"
 Copy-Item "$here\README.md" $out
 
 # The site copy keeps the repo layout, so its relative paths work unchanged.
-foreach ($dir in @("draft", "data", "img")) {
-  Copy-Item -Recurse "$repo\$dir" "$out\site\$dir"
+foreach ($item in @("index.html", "app.css", "coach.js", "sw.js", "manifest.json", "js", "fonts", "icons", "data", "img")) {
+  Copy-Item -Recurse "$repo\$item" "$out\site\$item"
 }
 New-Item -ItemType Directory -Force "$out\site\design-system" | Out-Null
 Copy-Item "$repo\design-system\tokens.css" "$out\site\design-system\"

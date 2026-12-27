@@ -113,7 +113,7 @@ const G = A.GLYPH = {
 
 /* ============================================================ sprites: real game art only */
 const folder = k => A.isBallKind(k) ? "balls" : k === "char" ? "characters" : "passives";
-A.IMG = "../img/";
+A.IMG = "img/";
 A.spritePath = name => { const it = ITEMS[name]; return `${A.IMG}${folder(it ? it.kind : "ball")}/${slug(name)}.png`; };
 // Icons for path and effect tiles reuse real sprites.
 A.ICON = {

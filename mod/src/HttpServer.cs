@@ -308,7 +308,7 @@ namespace BallxPitTracker
             if (r.Method != "GET" && r.Method != "HEAD") { Send(s, 405, "text/plain", "GET only"); return; }
             if (_site == null || !Directory.Exists(_site)) { Send(s, 404, "text/plain; charset=utf-8", "The site copy is missing. Reinstall the mod with its site folder."); return; }
             var rel = Uri.UnescapeDataString(r.Path).TrimStart('/');
-            if (rel == "") { Send(s, 301, "text/plain", "", "Location: /draft/\r\n"); return; }
+            if (rel == "") rel = "index.html";
             var full = Path.GetFullPath(Path.Combine(_site, rel.Replace('/', Path.DirectorySeparatorChar)));
             var root = Path.GetFullPath(_site).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
             if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase)) { Send(s, 404, "text/plain", "Not found"); return; }

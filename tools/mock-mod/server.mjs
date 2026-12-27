@@ -129,7 +129,7 @@ export function createMock({ port = 47821, rec = "solo-warrior", speed = 1, site
   const sameOrigin = req => { try { return new URL(req.headers.origin).host === req.headers.host; } catch (e) { return false; } };
   function serveFile(req, res, url) {
     let rel = decodeURIComponent(url.pathname).replace(/^\/+/, "");
-    if (rel === "") { res.writeHead(301, { Location: "/draft/" }); res.end(); return; }
+    if (rel === "") rel = "index.html";
     let full = path.resolve(site, rel);
     if (!full.startsWith(path.resolve(site) + path.sep)) { res.writeHead(404); res.end("Not found"); return; }
     if (fs.existsSync(full) && fs.statSync(full).isDirectory()) { if (!url.pathname.endsWith("/")) { res.writeHead(301, { Location: url.pathname + "/" }); res.end(); return; } full = path.join(full, "index.html"); }

@@ -17,7 +17,7 @@ for(const [name, size, frac] of sizes){
     g.drawImage(img, o, o, s, s * img.height / img.width);
     return c.toDataURL("image/png");
   }, [size, frac]);
-  fs.writeFileSync(new URL(`../draft/icons/${name}`, import.meta.url), Buffer.from(data.split(",")[1], "base64"));
+  fs.writeFileSync(new URL(`../icons/${name}`, import.meta.url), Buffer.from(data.split(",")[1], "base64"));
   console.log("wrote", name);
 }
 await browser.close(); srv.close();

@@ -5,7 +5,7 @@ import { launch } from "../browser.mjs";
 import { serve } from "../serve.mjs";
 let srv, browser;
 const ORIGIN = "http://127.0.0.1:8768";
-const URL0 = ORIGIN + "/draft/index.html";
+const URL0 = ORIGIN + "/index.html";
 before(async () => { srv = await serve(8768); browser = await launch(); });
 after(async () => { await browser.close(); srv.close(); });
 async function page(opts = {}, store = {}){
@@ -60,7 +60,7 @@ test("layout: bottom nav under 820 px, top nav from 820 px, capped width from 12
 });
 
 test("hover styles only apply on devices with hover", async () => {
-  const css = await (await fetch(ORIGIN + "/draft/app.css")).text();
+  const css = await (await fetch(ORIGIN + "/app.css")).text();
   const block = css.slice(css.indexOf("@media (hover: hover)"), css.indexOf("@media (min-width: 820px)"));
   const outside = css.replace(block, "").split("\n").filter(l => l.includes(":hover"));
   assert.deepEqual(outside, []);
@@ -124,9 +124,9 @@ test("storage missing: the app still works when localStorage throws", async () =
 });
 
 test("installable: manifest and icons; works offline after the first visit with sprites cached", async () => {
-  const m = await (await fetch(ORIGIN + "/draft/manifest.json")).json();
+  const m = await (await fetch(ORIGIN + "/manifest.json")).json();
   assert.equal(m.display, "standalone");
-  for(const i of m.icons) assert.equal((await fetch(new URL(i.src, ORIGIN + "/draft/"))).status, 200, i.src);
+  for(const i of m.icons) assert.equal((await fetch(new URL(i.src, ORIGIN + "/"))).status, 200, i.src);
   const ctx = await browser.newContext({ serviceWorkers:"allow" });
   const p = await ctx.newPage();
   await p.goto(URL0 + "#codex");
@@ -144,7 +144,19 @@ test("installable: manifest and icons; works offline after the first visit with 
 test("safe areas: viewport-fit=cover and env() padding on the header and nav", async () => {
   const html = await (await fetch(URL0)).text();
   assert.match(html, /viewport-fit=cover/);
-  const css = await (await fetch(ORIGIN + "/draft/app.css")).text();
+  const css = await (await fetch(ORIGIN + "/app.css")).text();
   assert.match(css, /\.top \{[^}]*safe-area-inset-top/);
   assert.match(css, /\.tabs \{[^}]*safe-area-inset-bottom/);
+});
+
+test("offline cache: an update removes this site's old caches and leaves other projects' caches alone", async () => {
+  const ctx = await browser.newContext({ serviceWorkers:"allow" });
+  const p = await ctx.newPage();
+  await p.goto(ORIGIN + "/manifest.json");      // same origin, before the worker is installed
+  await p.evaluate(async () => { await caches.open("bxp-v1"); await caches.open("another-project-v3"); });
+  await p.goto(ORIGIN + "/#codex");
+  await p.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout:30000, polling:200 });      // it takes over once the clean-up is done
+  const left = await p.evaluate(() => caches.keys());
+  assert.ok(left.includes("another-project-v3"), "kept: " + left); assert.ok(!left.includes("bxp-v1"), "removed: " + left);
+  await ctx.close();
 });

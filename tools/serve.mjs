@@ -21,5 +21,5 @@ export function serve(port = 8765){
 }
 if(process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])){
   const port = +process.argv[2] || 8765;
-  serve(port).then(() => console.log(`Serving ${ROOT} at http://127.0.0.1:${port}/draft/`));
+  serve(port).then(() => console.log(`Serving ${ROOT} at http://127.0.0.1:${port}/`));
 }

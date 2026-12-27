@@ -58,9 +58,10 @@ test("C# server: CORS for the site only, private-network preflight, no data with
   assert.equal(st.app, "ballxpit-tracker-mod"); assert.equal(st.authorized, false); assert.equal(st.dlc, undefined, "nothing private without a token");
   // a real file next to the served folder, reached with ../ in several spellings
   const sib = fs.readdirSync(path.dirname(repo)).find(d => d !== path.basename(repo) && fs.existsSync(path.join(path.dirname(repo), d, "README.md")));
-  if(sib) for(const bad of [`/../${sib}/README.md`, `/%2e%2e/${sib}/README.md`, `/draft/../../${sib}/README.md`, `/..%5c${sib}%5cREADME.md`]) assert.equal(await raw(bad), 404, bad);
-  assert.equal(await raw("/draft/index.html"), 200, "raw requests work");
-  assert.equal((await api("/draft/index.html")).status, 200, "the site copy is served");
+  if(sib) for(const bad of [`/../${sib}/README.md`, `/%2e%2e/${sib}/README.md`, `/js/../../${sib}/README.md`, `/..%5c${sib}%5cREADME.md`]) assert.equal(await raw(bad), 404, bad);
+  assert.equal(await raw("/index.html"), 200, "raw requests work");
+  assert.equal((await api("/index.html")).status, 200, "the site copy is served");
+  const home = await api("/"); assert.equal(home.status, 200); assert.match(await home.text(), /<title>Ball x Pit Tracker/, "the bare address opens the site");
   // five wrong codes end the code
   await api("/pair/start", { method: "POST" });
   for(let i = 0; i < 4; i++) assert.equal((await (await api("/pair", { method: "POST", body: JSON.stringify({ code: "000000" }) })).json()).error, (await cmd("code")) === "code 000000" ? undefined : "wrong-code");
@@ -72,7 +73,7 @@ test("C# server + site: pair, live run, end of run, history kept in the mod's fi
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const p = await ctx.newPage(); const errors = []; p.on("pageerror", e => errors.push(String(e)));
   await p.addInitScript(port => { if(sessionStorage.getItem("s")) return; localStorage.setItem("bxp-settings-v1", JSON.stringify({ dlc: true, mod: { port } })); localStorage.setItem("bxp-tracker-team-v1", JSON.stringify(["the-warrior", null])); sessionStorage.setItem("s", "1"); }, PORT);
-  await p.goto(`http://127.0.0.1:${SITE}/draft/index.html?nosw#log/mod`); await p.waitForSelector("#screen h2");
+  await p.goto(`http://127.0.0.1:${SITE}/index.html?nosw#log/mod`); await p.waitForSelector("#screen h2");
   await p.click('[data-act="mod-find"]'); await p.waitForSelector("#mod-code");
   const code = (await cmd("code")).split(" ")[1];
   await p.fill("#mod-code", code); await p.click('[data-act="mod-pair"]');
@@ -96,7 +97,7 @@ test("C# server + site: pair, live run, end of run, history kept in the mod's fi
   const ph = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
   const q = await ph.newPage(); const qerr = []; q.on("pageerror", e => qerr.push(String(e)));
   await q.addInitScript(port => { if(!localStorage.getItem("bxp-settings-v1")) localStorage.setItem("bxp-settings-v1", JSON.stringify({ mod: { port } })); }, PORT);
-  await q.goto(`http://127.0.0.1:${PORT}/draft/index.html?nosw#log/mod`); await q.waitForSelector("#screen h2");
+  await q.goto(`http://127.0.0.1:${PORT}/index.html?nosw#log/mod`); await q.waitForSelector("#screen h2");
   await q.waitForFunction(() => APP.MOD.sameOrigin === true);
   await q.click('[data-act="mod-find"]'); await q.waitForSelector("#mod-code");
   await q.fill("#mod-code", (await cmd("code")).split(" ")[1]); await q.click('[data-act="mod-pair"]');

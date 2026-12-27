@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { launch } from "../browser.mjs";
 import { serve } from "../serve.mjs";
 let srv, browser;
-const URL0 = "http://127.0.0.1:8769/draft/index.html?nosw";
+const URL0 = "http://127.0.0.1:8769/index.html?nosw";
 before(async () => { srv = await serve(8769); browser = await launch(); });
 after(async () => { await browser.close(); srv.close(); });
 

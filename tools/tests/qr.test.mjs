@@ -1,4 +1,4 @@
-/* QR encoder (draft/js/qr.js) checked two ways:
+/* QR encoder (js/qr.js) checked two ways:
    1. Reed-Solomon against the worked example in ISO/IEC 18004 (version 1-M, "01234567").
    2. An independent reader written here from the standard: it finds the format bits, unmasks, reads
       the zigzag, checks every block's error correction syndromes are zero, and decodes the bytes. */
@@ -6,7 +6,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
-const QR = require("../../draft/js/qr.js");
+const QR = require("../../js/qr.js");
 
 test("Reed-Solomon matches the ISO 18004 worked example", () => {
   const data = [0x10,0x20,0x0C,0x56,0x61,0x80,0xEC,0x11,0xEC,0x11,0xEC,0x11,0xEC,0x11,0xEC,0x11];
@@ -87,8 +87,8 @@ function read(q) {
 }
 
 test("phone addresses decode back exactly, every mask and several versions", () => {
-  const texts = ["http://192.168.1.20:47821/draft/", "http://10.0.0.5:47821/", "http://172.16.254.199:47821/draft/#run",
-    "x".repeat(60), "http://192.168.100.200:47821/draft/" + "a".repeat(100), "y".repeat(180)];
+  const texts = ["http://192.168.1.20:47821/", "http://10.0.0.5:47821/", "http://172.16.254.199:47821/#run",
+    "x".repeat(60), "http://192.168.100.200:47821/" + "a".repeat(100), "y".repeat(180)];
   const seen = new Set();
   for (const t of texts) {
     for (let mask = 0; mask < 8; mask++) {
@@ -104,6 +104,6 @@ test("phone addresses decode back exactly, every mask and several versions", () 
 });
 
 test("svg uses classes, not colours", () => {
-  const s = QR.svg("http://192.168.1.20:47821/draft/", "Phone address");
+  const s = QR.svg("http://192.168.1.20:47821/", "Phone address");
   assert.match(s, /class="qr-fg"/); assert.doesNotMatch(s, /#[0-9a-f]{3,6}\b/i);
 });

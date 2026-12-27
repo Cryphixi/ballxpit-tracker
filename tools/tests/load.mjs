@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
-export const FILES = ["data/game-data.js", "data/ballbylon.js", "draft/coach.js", "draft/js/rules.js", "draft/js/planner.js"];
+export const FILES = ["data/game-data.js", "data/ballbylon.js", "coach.js", "js/rules.js", "js/planner.js"];
 
 export function loadRules(){
   const ctx = vm.createContext({ console });

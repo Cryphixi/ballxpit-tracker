@@ -228,8 +228,8 @@ M.panelHTML = () => {
       : `Steam didn't say whether you own Risen Ballbylon${d.note ? ` (${esc(d.note)})` : ""}. Your switch below decides.`;
     const phone = M.sameOrigin ? `<p class="small">You're on the mod's own copy of the tracker. Keep the game running on your PC.</p>`
       : (i.lan && i.lan.length) ? `<h3>On your phone</h3>
-        <div class="card qr-card">${window.QR ? window.QR.svg(i.lan[0] + "draft/", "QR code for " + i.lan[0] + "draft/") : ""}
-          <span class="info"><span class="nm">${esc(i.lan[0])}draft/</span><span class="sub">Scan or type this on your phone, on the same Wi-Fi as this PC, then pair the phone with its own code. Windows may ask once to let the game through the firewall.</span></span></div>`
+        <div class="card qr-card">${window.QR ? window.QR.svg(i.lan[0], "QR code for " + i.lan[0]) : ""}
+          <span class="info"><span class="nm">${esc(i.lan[0])}</span><span class="sub">Scan or type this on your phone, on the same Wi-Fi as this PC, then pair the phone with its own code. Windows may ask once to let the game through the firewall.</span></span></div>`
       : `<p class="small">The mod listens on this PC only. To use a phone, set AllowLan = true in the mod's config file.</p>`;
     return `${err}
       <div class="note ok"><b>Connected to the mod${i.version ? ` ${esc(i.version)}` : ""}.</b> Balls, passives, levels, offers and end-of-run stats come from the game. If they differ from what you typed, the game wins.</div>
@@ -243,7 +243,7 @@ M.panelHTML = () => {
   return `
     <p class="small">With the mod, you never type stats or take photos. It reads the game on your PC and sends the run here. It never changes the game or your saves.</p>
     <ol class="steps small">
-      <li>Install BallxPitTracker in the game's BepInEx plugins folder. <a class="linkbtn" href="https://github.com/Cryphixi/ballxpit-tracker/tree/ui-overhaul-draft/mod" target="_blank" rel="noopener">How to install</a></li>
+      <li>Install BallxPitTracker in the game's BepInEx plugins folder. <a class="linkbtn" href="https://github.com/Cryphixi/ballxpit-tracker/tree/main/mod" target="_blank" rel="noopener">How to install</a></li>
       <li>Start the game.</li>
       <li>Press Find the mod. A code appears in the top right of the game. Type it here.</li>
     </ol>${err}
