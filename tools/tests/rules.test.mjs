@@ -1,6 +1,7 @@
 // Game rules (handoff section 4) and edge cases (section 5) against the real game data. No browser.
 // node --test tests/rules.test.mjs
 import test from "node:test";
+import fs from "node:fs";
 import assert from "node:assert/strict";
 import { loadRules } from "./load.mjs";
 
@@ -257,6 +258,18 @@ test("mod: balls used up by a merge are listed under the ball they became", () =
   same(R.fromModEnd({ ...end, balls: end.balls.map(b => ({ ...b, id: 0 })) }).merged.map(m => m.into), Array(6).fill(null));
   same(R.fromModEnd({ ...end, merged: [{ id: 1, into: 77, name: "Bleed", damage: 1 }, { id: 2, into: 3, name: "Burn", damage: 1 }, { id: 3, into: 2, name: "Light", damage: 1 }] }).merged.map(m => m.into), [null, null, null]);
   assert.ok(!("merged" in R.fromModEnd({ ...end, merged: undefined })), "older mod versions still work");
+});
+
+test("mod: a real run with a ball evolved twice and an evolved ball fused, against its results screen", () => {
+  // recorded from the mod, unedited (Duo, 26 Dec 2026); the numbers below were read off the Game Over screen
+  const e = R.fromModEnd(JSON.parse(fs.readFileSync(new URL("./real-run-duo-loss.json", import.meta.url), "utf8")));
+  same([e.result, e.time, e.stage, e.baby, e.unknown], ["loss", "16:12", "The BONExYARD", "275262", []]);
+  same(e.hunters, ["The Warrior", "The Itchy Finger"]);
+  const fused = "Laser (Vertical) x Vampire Lord", under = n => e.merged.filter(m => m.into === n).map(m => [m.n, m.dmg]).sort((a, b) => a[1] - b[1]);
+  same(e.balls.map(b => [b.n, b.dmg]), [["Black Hole", "151913"], ["Brood Mother", "36808"], [fused, "69977"]]);
+  same(under("Black Hole"), [["Light", 4095], ["Time", 4921], ["Burn", 4924], ["Sun", 70342]]);
+  same(under(fused), [["Vampire", 12590], ["Bleed", 13345], ["Laser (Vertical)", 33557], ["Vampire Lord", 52217]]);
+  assert.equal(e.merged.length, 8);
 });
 
 test("mod: end-of-run stats become a Check-step entry, and the same game run is a duplicate", () => {
