@@ -19,13 +19,16 @@ namespace BallxPitTracker
         bool _show, _inputBroken;
         RunSnap _last;
         int _lastSeed = int.MinValue;
+        double? _endTime, _endGameTime;
 
         static readonly JsonSerializerOptions Json = new JsonSerializerOptions { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull };
 
         void Update()
         {
             try { CheckKey(); } catch { }
-            if (Time.realtimeSinceStartup < _next) return;
+            // Watch for the end of a run every frame, so its time and damage are the ones on the results screen.
+            var justEnded = _runId != null && _endedRunId != _runId && GameReader.GameOverShowing();
+            if (!justEnded && Time.realtimeSinceStartup < _next) return;
             _next = Time.realtimeSinceStartup + 0.5f;
             try { Tick(); }
             catch (Exception e) { GameReader.Warn("tick", $"Reading the run failed ({e.Message}). Will keep trying."); }
@@ -57,10 +60,17 @@ namespace BallxPitTracker
             if (snap.inRun && _endedRunId != _runId && GameReader.GameOverShowing())
             {
                 _endedRunId = _runId;
+                _endTime = snap.time; _endGameTime = snap.gameTime;
                 var end = EndOfRun.From(snap);
                 var endJson = JsonSerializer.Serialize(end, Json);
                 TrackerPlugin.Store.SaveLastRun(endJson);
                 TrackerPlugin.Hub.Publish("end", endJson);
+            }
+
+            if (snap.inRun && _endedRunId == _runId)
+            {
+                if (snap.state != "kPlaying") { snap.time = _endTime; snap.gameTime = _endGameTime; }   // the game's clock keeps counting on the results screen; the run's time doesn't
+                else if (!GameReader.GameOverShowing()) _endedRunId = null;                              // "Continue Expedition": same run, and its next end counts again
             }
 
             // a cheap "did anything but the clock change" key, so the stream isn't flooded
@@ -126,6 +136,7 @@ namespace BallxPitTracker
         public bool? endless { get; set; }
         public int? ngPlus { get; set; }
         public System.Collections.Generic.List<ItemSnap> balls { get; set; }
+        public System.Collections.Generic.List<ItemSnap> merged { get; set; }
         public System.Collections.Generic.List<ItemSnap> passives { get; set; }
         public BabySnap baby { get; set; }
 
@@ -134,7 +145,7 @@ namespace BallxPitTracker
             runId = s.runId, startedAt = s.startedAt, endedAt = DateTime.UtcNow.ToString("o"),
             result = s.cleared == true ? "cleared" : s.cleared == false ? "loss" : null,
             time = s.time, gameTime = s.gameTime, stage = s.stage, hunters = s.hunters, level = s.level, kills = s.kills,
-            endless = s.endless, ngPlus = s.ngPlus, balls = s.balls, passives = s.passives, baby = s.baby,
+            endless = s.endless, ngPlus = s.ngPlus, balls = s.balls, merged = s.merged, passives = s.passives, baby = s.baby,
         };
     }
 }

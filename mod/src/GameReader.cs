@@ -9,11 +9,14 @@ namespace BallxPitTracker
     {
         public int launches { get; set; }
         public long damage { get; set; }
-        public int kills { get; set; }
     }
 
     public class ItemSnap
     {
+        /// <summary>The game's own number for a ball in this run. A merged ball's "into" points at it.</summary>
+        public int? id { get; set; }
+        /// <summary>Only for balls in RunSnap.merged: the id of the ball it became part of.</summary>
+        public int? into { get; set; }
         public string name { get; set; }
         public int level { get; set; }
         /// <summary>Names of the balls fused into this one (empty when not fused).</summary>
@@ -52,6 +55,8 @@ namespace BallxPitTracker
         public int? kills { get; set; }
         public bool? cleared { get; set; }
         public List<ItemSnap> balls { get; set; } = new List<ItemSnap>();
+        /// <summary>Balls used up by an evolution or fusion, with the damage they did before that.</summary>
+        public List<ItemSnap> merged { get; set; } = new List<ItemSnap>();
         public List<ItemSnap> passives { get; set; } = new List<ItemSnap>();
         public BabySnap baby { get; set; }
         public List<OfferSnap> offers { get; set; } = new List<OfferSnap>();
@@ -137,6 +142,9 @@ namespace BallxPitTracker
             catch { return null; }
         }
 
+        /// <summary>Cut, not rounded: the game shows 24:36 until the full second has passed.</summary>
+        static double Tenths(float sec) => Math.Floor(sec * 10.0) / 10.0;
+
         internal static bool GameOverShowing()
         {
             try
@@ -188,11 +196,11 @@ namespace BallxPitTracker
             snap.level = Try<int?>("BattleSaveData.UpgradeLvl", () => bsd.UpgradeLvl, null, snap);
             // The Game Over screen's "Final Time" is the real time since the run began (16:14 in game where
             // ElapsedTime said 412.6 s, Dec 2026). ElapsedTime is kept as gameTime.
-            snap.gameTime = Try<double?>("BattleSaveData.ElapsedTime", () => Math.Round(bsd.ElapsedTime, 1), null, snap);
-            snap.time = Try<double?>("BattleSaveData.ElapsedRealTime", () => Math.Round(bsd.ElapsedRealTime, 1), null, snap) ?? snap.gameTime;
+            snap.gameTime = Try<double?>("BattleSaveData.ElapsedTime", () => Tenths(bsd.ElapsedTime), null, snap);
+            snap.time = Try<double?>("BattleSaveData.ElapsedRealTime", () => Tenths(bsd.ElapsedRealTime), null, snap) ?? snap.gameTime;
             snap.slotsBalls = Try<int?>("StatUtl.GetMaxHeroes", () => StatUtl.GetMaxHeroes(), null, snap);
             snap.slotsPassives = Try<int?>("StatUtl.GetMaxPassives", () => StatUtl.GetMaxPassives(), null, snap);
-            snap.baby = Try<BabySnap>("BattleSaveData.Baby*", () => new BabySnap { launches = bsd.BabyNumLaunched, damage = bsd.BabyDamageDealt, kills = bsd.BabyKills }, null, snap);
+            snap.baby = Try<BabySnap>("BattleSaveData.Baby*", () => new BabySnap { launches = bsd.BabyNumLaunched, damage = bsd.BabyDamageDealt }, null, snap);
             snap.kills = Try<int?>("BattleSaveData.NumKills", () => bsd.NumKills, null, snap);
             snap.cleared = Try<bool?>("BattleSaveData.CompletedLevel", () => bsd.CompletedLevel, null, snap);
 
@@ -200,18 +208,21 @@ namespace BallxPitTracker
             {
                 var list = bsd.Heroes;
                 for (int i = 0; list != null && i < list.Count; i++)
+                    if (list[i] != null) snap.balls.Add(ReadHero(list[i]));
+                return true;
+            }, false, snap);
+
+            // Balls used up by an evolution or fusion. The results screen lists them under the ball they became.
+            Try("BattleSaveData.OldHeroes", () =>
+            {
+                var list = bsd.OldHeroes;
+                for (int i = 0; list != null && i < list.Count; i++)
                 {
                     var h = list[i];
                     if (h == null) continue;
-                    var it = new ItemSnap { name = Lookup(_heroNames, (int)h.Type, "ball"), level = Shown(h.Lvl) };
-                    var comb = h.CombinedHeroes;
-                    for (int j = 0; comb != null && j < comb.Count; j++)
-                    {
-                        var n = Lookup(_heroNames, (int)comb[j], "ball");
-                        if (!it.parts.Contains(n)) it.parts.Add(n);
-                    }
-                    ReadHeroStats(h, it);
-                    snap.balls.Add(it);
+                    var it = ReadHero(h);
+                    it.into = h.ParentId;
+                    snap.merged.Add(it);
                 }
                 return true;
             }, false, snap);
@@ -262,10 +273,23 @@ namespace BallxPitTracker
             return snap;
         }
 
+        static ItemSnap ReadHero(HeroInst h)
+        {
+            var it = new ItemSnap { id = h.Id, name = Lookup(_heroNames, (int)h.Type, "ball"), level = Shown(h.Lvl) };
+            var comb = h.CombinedHeroes;
+            for (int j = 0; comb != null && j < comb.Count; j++)
+            {
+                var n = Lookup(_heroNames, (int)comb[j], "ball");
+                if (!it.parts.Contains(n)) it.parts.Add(n);
+            }
+            ReadHeroStats(h, it);
+            return it;
+        }
+
         static void ReadHeroStats(HeroInst h, ItemSnap it)
         {
             // Damage is the sum of the four damage counters the game keeps per ball (HeroStatData).
-            // Whether this equals the number on the game-over screen is unconfirmed until tested in game.
+            // It matched the results screen exactly in two runs (Dec 2026).
             var sd = h.StatData;
             if (sd == null || sd.Count == 0) return;
             long dmg = 0; int launches = 0, kills = 0;

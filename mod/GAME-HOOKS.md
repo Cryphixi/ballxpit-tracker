@@ -38,9 +38,10 @@ is left out.
 | `Heroes` | `List<HeroInst>` | `balls` |
 | `Passives` | `List<PassiveInst>` | `passives` |
 | `UpgradeLvl` | int | `level` (player level) |
-| `ElapsedRealTime` | float (seconds) | `time`: expected to be the Game Over screen's "Final Time" (**unconfirmed**, see below) |
+| `ElapsedRealTime` | float (seconds) | `time`: the results screen's "Final Time", with the seconds cut, not rounded. It keeps counting on that screen, so the mod keeps the value from the moment the run ended |
 | `ElapsedTime` | float (seconds) | `gameTime` (stops on menus; the screen's DPS column divides by it) |
-| `BabyNumLaunched`, `BabyDamageDealt`, `BabyKills` | int | `baby` (the baby-ball row on the Game Over screen) |
+| `BabyNumLaunched`, `BabyDamageDealt` | int | `baby` (the baby-ball row on the results screen). `BabyKills` stays 0 in a real run, so it isn't sent |
+| `OldHeroes` | `List<HeroInst>` | `merged`: balls used up by an evolution or fusion (**unconfirmed**, see below) |
 | `StatUtl.GetMaxHeroes()`, `StatUtl.GetMaxPassives()` | static int getters | `slotsBalls`, `slotsPassives` |
 | `NumKills` | int | `kills` |
 | `CompletedLevel` | bool | `cleared`, end `result` |
@@ -54,7 +55,7 @@ is left out.
 | `CharBattleInst` | `Type` (`CharType`) | field | first hunter |
 | `CharBattleInst` | `CombinedTypes` (`List<CharType>`) | field | second hunter in a Duo |
 
-Which hunter is "first" in a Duo, and whether `CombinedTypes` also repeats `Type`, is **unconfirmed**.
+In a Duo of The Warrior and The Itchy Finger (picked in that order) both were read, in that order.
 The mod removes repeats either way.
 
 ## Balls and passives
@@ -64,6 +65,7 @@ The mod removes repeats either way.
 | `UpgradeInst<T>` (base of both) | `Lvl` (int) | field | `level` = `Lvl + 1` (the game stores levels from 0 and shows them from 1) |
 | `UpgradeInst<T>` | `CombinedHeroes` (`List<HeroType>`) | field | `parts` of a fused ball |
 | `HeroInst` | `Type` (`HeroType`) | field | ball name |
+| `HeroInst` | `Id`, `ParentId` (int) | field | `id`, and `into` for a merged ball (**unconfirmed**, see below) |
 | `HeroInst` | `StatData` (`List<HeroStatData>`) | field | damage, launches, kills |
 | `HeroStatData` | `BounceDmgDealt`, `StatusEffectDmgDealt`, `AltDmgDealt`, `AOEDmgDealt`, `NumLaunches`, `NumKills` (int) | field | `damage` is the sum of the four damage counters |
 | `PassiveInst` | `Type` (`PassiveType`) | field | passive name |
@@ -76,10 +78,21 @@ The mod removes repeats either way.
 - Offers, hunter and stage names matched the screen. Names can contain tags (`THE BONE{[x]}YARD`); the mod keeps the text inside.
 - The save had 5 ball and 5 passive slots, not 4.
 
+**Confirmed in game** (Duo, The BONExYARD on Fast+, 25 Dec 2026, cleared, with eight other mods loaded):
+- Opening picks, level-up offers, levels and the 5 + 5 slots matched the screen.
+- Two evolutions (Sun, Hemorrhage) start at level 1 and their ingredients leave `Heroes`. A fusion (Earthquake x Brood Mother)
+  stays at level 3; `Type` is the first ball and `CombinedHeroes` lists only the added one.
+- Launches and damage of all five balls, the baby balls, Slingshot and Upturned Hatchet matched the results screen exactly; so did kills.
+- The Fusion Reactor's "N available" counts every pair of unfused balls, even pairs with a recipe. Fusing such a pair is refused:
+  "These two balls already form an evolution, you can't fuse them normally."
+
 **Unconfirmed:**
-- `ElapsedRealTime`: in that run `ElapsedTime` was 412.6 s while the screen said 16:14, so `time` was switched to this field afterwards.
-- Passive damage can differ slightly: Turret 118,986 against 118,942 on screen, Slingshot 23,140 against 23,048. Spiked Collar and Bandage Roll matched. Cause unknown.
-- Whether `CombinedHeroes` lists every fused part or only the added ones. The mod sends what it finds; the site joins it with the ball's own name.
+- `OldHeroes` and `ParentId`: names and types come from the interop assembly, and the results screen does show merged balls under the ball
+  they became, but these fields haven't been read in a real run yet. If ids repeat or a parent is missing, the site doesn't link the ball.
+- `time` taken in the frame the run ends. The version before read it up to half a second late and said 24:37 where the screen said 24:36.
+- Whether "Continue Expedition" keeps the same `Seed`, and so the same `runId`. The mod expects it to, and reports the later end again.
+- In the first run Turret (118,986 against 118,942) and Slingshot (23,140 against 23,048) were slightly high. The later run matched.
+  Reading late is a likely cause, not a proven one.
 
 ## Names (`InfoDB.I`)
 
