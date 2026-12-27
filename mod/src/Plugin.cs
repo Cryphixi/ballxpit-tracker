@@ -72,6 +72,7 @@ namespace BallxPitTracker
         public override bool Unload()
         {
             try { Server?.Stop(); } catch { }
+            try { Store?.WriteUnwritten(); } catch { }
             return true;
         }
     }

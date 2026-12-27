@@ -7,6 +7,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Threading;
 
 namespace BallxPitTracker
 {
@@ -15,7 +16,8 @@ namespace BallxPitTracker
     ///   devices.json  paired devices (token hashes only)
     ///   history.json  the shared run history the site syncs with
     ///   last-run.json the latest end-of-run record
-    /// Every read and write is guarded; a bad file is renamed aside and started fresh.
+    /// Every read and write is guarded; a bad file is renamed aside and started fresh. A write that Windows
+    /// refuses (another program has the file open) is kept and tried again in the background.
     /// </summary>
     public class Store
     {
@@ -25,6 +27,9 @@ namespace BallxPitTracker
         string _lastRun;
         JsonArray _history = new JsonArray();
         JsonArray _deleted = new JsonArray();
+
+        readonly Dictionary<string, string> _unwritten = new Dictionary<string, string>();   // file name -> newest text still to write
+        Timer _retry; int _retries;
 
         string _code; DateTime _codeUntil; int _codeTries;
 
@@ -187,17 +192,46 @@ namespace BallxPitTracker
             catch (Exception e) { SetAside(name, e); return null; }
         }
 
+        // Always called with _lock held. Never waits: the end of a run is saved from the game's own thread.
         void WriteText(string name, string text)
         {
             if (_dir == null) return;
+            if (TryWrite(name, text) == null) { _unwritten.Remove(name); return; }
+            _unwritten[name] = text;
+            _retries = 0;
+            if (_retry == null) _retry = new Timer(OnRetry, null, 200, Timeout.Infinite); else _retry.Change(200, Timeout.Infinite);
+        }
+        void OnRetry(object _) { WriteUnwritten(); }
+
+        /// <summary>Tries the refused writes again: every 0.2 s for 5 s, then every 5 s. Also called when the mod unloads.</summary>
+        public void WriteUnwritten()
+        {
+            lock (_lock)
+            {
+                string why = null, which = null;
+                foreach (var kv in _unwritten.ToList())
+                {
+                    var e = TryWrite(kv.Key, kv.Value);
+                    if (e == null) _unwritten.Remove(kv.Key); else { why = e; which = kv.Key; }
+                }
+                if (_unwritten.Count == 0) return;
+                if (++_retries == 25) TrackerPlugin.Logger?.LogWarning($"[tracker] Could not write {which} yet: {why} Still trying.");
+                _retry?.Change(_retries < 25 ? 200 : 5000, Timeout.Infinite);
+            }
+        }
+
+        // null when written, otherwise the reason
+        string TryWrite(string name, string text)
+        {
             try
             {
                 var p = Path.Combine(_dir, name);
                 var tmp = p + ".tmp";
                 File.WriteAllText(tmp, text);
                 File.Move(tmp, p, true);
+                return null;
             }
-            catch (Exception e) { TrackerPlugin.Logger?.LogWarning($"[tracker] Could not write {name}: {e.Message}"); }
+            catch (Exception e) { return e.Message; }
         }
 
         void WriteJson<T>(string name, T value) => WriteText(name, JsonSerializer.Serialize(value));

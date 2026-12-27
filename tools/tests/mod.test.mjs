@@ -194,3 +194,28 @@ test("a run saved or deleted while a history sync is in flight is not lost", asy
   await poll(async () => { const h = (await ctl("history")).runs; return h.length === 1 && h[0].id === 1766000100000; });
   await p.waitForFunction(() => APP.S.runs.length === 1 && APP.S.runs[0].id === 1766000100000, null, { timeout: 5000 });
 });
+
+test("a history sync that fails is tried again by itself", async () => {
+  await freshMock();
+  const p = await open(`http://127.0.0.1:${SITE}/draft/index.html?nosw#log/mod`, { "bxp-settings-v1": { mod: { port: MOCK } }, "bxp-tracker-team-v1": ["the-warrior", null] }, { width: 1280, height: 800 });
+  await pair(p);
+  await p.waitForFunction(() => APP.MOD.shared === 0);
+  let failed = 0; await p.route("**/history", route => failed < 1 && route.request().method() === "POST" ? (failed++, route.abort()) : route.continue());
+  await p.evaluate(() => APP.saveLogEntry({ id: 1766000000000, endedAt: "2025-12-17T19:33:20Z", hunters: ["The Warrior"], stage: "The BONExYARD", result: "loss", time: "5:00", balls: [{ n: "Bleed", dmg: "10" }], pas: [], made: [], source: "typed" }, "new"));
+  await poll(async () => await historyCount() === 1, 8000);
+  assert.equal(failed, 1);
+  await p.done();
+});
+
+test("a run saved while the connection is down reaches the mod when it comes back", async () => {
+  await freshMock();
+  const p = await open(`http://127.0.0.1:${SITE}/draft/index.html?nosw#log/mod`, { "bxp-settings-v1": { mod: { port: MOCK } }, "bxp-tracker-team-v1": ["the-warrior", null] }, { width: 1280, height: 800 });
+  await pair(p);
+  await p.waitForFunction(() => APP.MOD.shared === 0);
+  await mock.close();
+  await p.waitForFunction(() => APP.MOD.status === "off");
+  await p.evaluate(() => APP.saveLogEntry({ id: 1766000000000, endedAt: "2025-12-17T19:33:20Z", hunters: ["The Warrior"], stage: "The BONExYARD", result: "loss", time: "5:00", balls: [{ n: "Bleed", dmg: "10" }], pas: [], made: [], source: "typed" }, "new"));
+  await mock.listen();
+  await poll(async () => await historyCount() === 1, 14000);
+  await p.done();
+});

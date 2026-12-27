@@ -121,7 +121,8 @@ M.connect = async () => {
   es.addEventListener("run", ev => { try { applyRun(JSON.parse(ev.data)); } catch(e){ console.warn("[mod] run update failed:", e && e.message); } });
   es.addEventListener("end", ev => { try { applyEnd(JSON.parse(ev.data), true); } catch(e){ console.warn("[mod] end of run failed:", e && e.message); } });
   // each time the stream opens (first time or after a drop), catch up on a run that ended meanwhile
-  es.onopen = () => { if(M.status !== "connected") setStatus("connected"); catchUp(); };
+  // and, after a drop, on runs saved or deleted here while the mod was away
+  es.onopen = () => { if(M.status !== "connected"){ setStatus("connected"); M.syncHistory(); } catchUp(); };
   es.onerror = () => {
     if(!es) return;
     if(es.readyState === EventSource.CLOSED){ setStatus("off", "Lost the mod. Trying again."); retry = setTimeout(M.connect, 10000); }
@@ -178,17 +179,22 @@ function applyEnd(e, notify){
 M.lastRunEntry = () => M.lastEnd ? JSON.parse(JSON.stringify(M.lastEnd)) : null;
 
 /* ---------------------------------------------------------------- shared history */
-let syncing = false, again = false;
+let syncing = false, again = false, fails = 0, later = null;
 M.deleted = () => { const d = A.load(DELETED_KEY, []); return Array.isArray(d) ? d.map(String) : []; };
 M.noteDeleted = id => { const d = M.deleted(); if(!d.includes(String(id))) d.push(String(id)); A.save(DELETED_KEY, d.slice(-2000)); M.syncHistory(); };
 M.syncHistory = async () => {
   if(M.status !== "connected") return;
   if(syncing){ again = true; return; }
-  syncing = true;
+  syncing = true; clearTimeout(later);
   try {
     const local = () => JSON.stringify([S.runs, M.deleted()]), sent = local();
     const r = await call("/history", { method:"POST", body:{ runs:S.runs, deleted:M.deleted() }, timeout:10000 });
-    if(!r.ok || !r.json || !Array.isArray(r.json.runs)) return;
+    if(!r.ok || !r.json || !Array.isArray(r.json.runs)){
+      // no answer: try again after 3 s, 6 s, 12 s, up to a minute. A refusal (4xx) would only be refused again.
+      if(!(r.status >= 400 && r.status < 500)) later = setTimeout(M.syncHistory, Math.min(60000, 3000 * 2 ** fails++));
+      return;
+    }
+    fails = 0;
     // a run was saved, edited or deleted while waiting: this answer doesn't know about it, so sync again instead of applying it
     if(local() !== sent){ again = true; return; }
     const gone = new Set((r.json.deleted || []).map(String));

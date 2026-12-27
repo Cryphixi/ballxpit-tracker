@@ -104,3 +104,14 @@ test("C# server + site: pair, live run, end of run, history kept in the mod's fi
   assert.deepEqual(qerr, []);
   await ctx.close(); await ph.close();
 });
+
+test("C# server: a run still reaches history.json when another program had the file open during the save", { skip: !hasDotnet && "no .NET SDK" }, async () => {
+  await api("/pair/start", { method: "POST" });
+  const { token } = await (await api("/pair", { method: "POST", body: JSON.stringify({ code: (await cmd("code")).split(" ")[1], device: "locked" }) })).json();
+  const file = path.join(dataDir, "history.json"), ids = () => JSON.parse(fs.readFileSync(file, "utf8")).runs.map(r => r.id);
+  const save = id => api("/history", { method: "POST", headers: { Authorization: "Bearer " + token }, body: JSON.stringify({ runs: [{ id, balls: [] }] }) });
+  await save(1); assert.ok(ids().includes(1));
+  const fd = fs.openSync(file, "r");      // on Windows this makes the mod's write fail, as antivirus or a backup tool would
+  try { assert.equal((await save(2)).status, 200); await new Promise(r => setTimeout(r, 300)); } finally { fs.closeSync(fd); }
+  const t = Date.now(); while(!ids().includes(2)){ if(Date.now() - t > 4000) throw new Error("the run never reached history.json"); await new Promise(r => setTimeout(r, 150)); }
+});
