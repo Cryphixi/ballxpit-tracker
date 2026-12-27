@@ -8,6 +8,8 @@ const A = window.APP, S = A.S, D = A.D, R = window.RULES, ITEMS = A.ITEMS, esc =
 const huntersOf = r => r.hunters || r.chars || [];
 const endOf = r => r.endedAt || r.end || r.start;
 const resultLabel = r => r.result === "win" || r.result === "cleared" ? "Cleared" : r.result === "loss" ? "Died" : (r.result || "Not set");
+/* balls used up by an evolution or fusion (from the mod): their damage before it, for the ball they became */
+const mergedLine = (r, into) => { const m = (r.merged || []).filter(x => (x.into || null) === into); return m.length ? m.map(x => `${esc(x.n)} ${x.dmg != null ? Number(x.dmg).toLocaleString("en-US") : "(no number)"}`).join(", ") : ""; };
 A.runTotal = r => (r.balls||[]).reduce((a,b)=>a + (+b.dmg||0), 0);
 A.runCard = (r) => {
   const total = A.runTotal(r), best = (r.balls||[]).slice().sort((a,b)=>(+b.dmg||0)-(+a.dmg||0))[0];
@@ -183,10 +185,11 @@ function checkStep(){
     </section></div><div class="col side"><section class="fr" aria-labelledby="dm-h">
     <h2 id="dm-h">Damage per ball</h2>
     <p class="small">Digits and commas only. Use 0 if a ball did nothing.</p>
+    ${(e.merged || []).length ? `<p class="small">"Before merging" is what a ball's parts did on their own. It isn't added to the ball's number.${mergedLine(e, null) ? ` Also used up in this run: ${mergedLine(e, null)}.` : ""}</p>` : ""}
     ${dup ? `<div class="note gold">You already logged a run with this team that ended ${new Date(endOf(dup)).toLocaleString([], { dateStyle:"short", timeStyle:"short" })}${dup.stage?` on ${esc(dup.stage)}`:""}${dup.source==="mod"?" (from the mod)":""}. Saving again would count it twice. <b>Update that run</b> instead.</div>` : ""}
     <div class="list" id="lg-balls">${e.balls.map((b,i)=>{ const bad = R.parseDamage(b.dmg) === null && b.dmg !== ""; const unsure = R.needsCheck(b.conf);
       return `<div class="card dmg-row${unsure||bad?" warn":""}">${A.spr(b.n,"md")}
-        <span class="info"><span class="nm">${esc(b.n)}</span><span id="dm-w${i}" class="sub warn-text">${unsure ? "Blurry here, check the number." : bad ? "Digits and commas only." : ""}</span></span>
+        <span class="info"><span class="nm">${esc(b.n)}</span>${mergedLine(e, b.n) ? `<span class="small">Before merging: ${mergedLine(e, b.n)}</span>` : ""}<span id="dm-w${i}" class="sub warn-text">${unsure ? "Blurry here, check the number." : bad ? "Digits and commas only." : ""}</span></span>
         <label class="field dmg">Damage<input class="input${unsure||bad?" warn":""}" data-dmg="${i}" inputmode="numeric" value="${esc(b.dmg)}" autocomplete="off" aria-label="Damage for ${esc(b.n)}" aria-describedby="dm-w${i}"></label>
         <button class="icon-btn" type="button" data-act="lg-rm" data-i="${i}" aria-label="Remove ${esc(b.n)} from this log">${A.GLYPH.close}</button></div>`; }).join("")}</div>
     <label class="field">Add a ball<select class="input" id="lg-add"><option value="">Choose a ball</option>${ballOpts.map(n=>`<option>${esc(n)}</option>`).join("")}</select></label>

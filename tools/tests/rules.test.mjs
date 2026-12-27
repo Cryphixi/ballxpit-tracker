@@ -240,12 +240,31 @@ test("mod: the picks that open a run count as offers, and names as the game writ
   same(R.fromModRun({ hunters: ["The Warrior"], screen: "kBonusPassive", balls: [], offers: [{ name: "Slingshot", kind: "passive" }] }).offered, ["Slingshot"]);
 });
 
+test("mod: balls used up by a merge are listed under the ball they became", () => {
+  // the results screen of a real Duo run (Dec 2026); its ids weren't recorded, so these are made up
+  const end = { runId: "duo-1", endedAt: "2026-12-26T02:59:11Z", time: 1476.9, hunters: ["The Warrior", "The Itchy Finger"], stage: "THE BONExYARD",
+    balls: [{ id: 9, name: "Hemorrhage", level: 3, damage: 80136 }, { id: 6, name: "Sun", level: 3, damage: 534449 }, { id: 8, name: "Earthquake", parts: ["Brood Mother"], level: 3, damage: 81474 }],
+    merged: [{ id: 1, into: 9, name: "Bleed", damage: 41205 }, { id: 7, into: 9, name: "Iron", damage: 13162 }, { id: 2, into: 6, name: "Burn", damage: 7616 }, { id: 3, into: 6, name: "Light", damage: 6548 },
+      { id: 4, into: 8, name: "Earthquake", damage: 21166 }, { id: 5, into: 8, name: "Brood Mother", damage: 9218 }] };
+  const e = R.fromModEnd(end), fused = "Earthquake x Brood Mother";
+  assert.equal(e.time, "24:36");
+  same(e.merged.map(m => [m.n, m.dmg, m.into]), [["Bleed", 41205, "Hemorrhage"], ["Iron", 13162, "Hemorrhage"], ["Burn", 7616, "Sun"], ["Light", 6548, "Sun"], ["Earthquake", 21166, fused], ["Brood Mother", 9218, fused]]);
+  same(e.balls.map(b => b.dmg), ["80136", "534449", "81474"], "a ball keeps the game's own number");
+  // evolved twice: the first ingredients belong to the ball held at the end
+  const twice = R.fromModEnd({ ...end, balls: [{ id: 9, name: "Black Hole", level: 1, damage: 5 }], merged: [{ id: 1, into: 6, name: "Burn", damage: 1 }, { id: 6, into: 9, name: "Sun", damage: 2 }] });
+  same(twice.merged.map(m => m.into), ["Black Hole", "Black Hole"]);
+  // never guess: repeated ids, a missing parent or a loop leave the ball unlinked
+  same(R.fromModEnd({ ...end, balls: end.balls.map(b => ({ ...b, id: 0 })) }).merged.map(m => m.into), Array(6).fill(null));
+  same(R.fromModEnd({ ...end, merged: [{ id: 1, into: 77, name: "Bleed", damage: 1 }, { id: 2, into: 3, name: "Burn", damage: 1 }, { id: 3, into: 2, name: "Light", damage: 1 }] }).merged.map(m => m.into), [null, null, null]);
+  assert.ok(!("merged" in R.fromModEnd({ ...end, merged: undefined })), "older mod versions still work");
+});
+
 test("mod: end-of-run stats become a Check-step entry, and the same game run is a duplicate", () => {
   const end = { runId: "abc-1", startedAt: "2026-12-20T19:00:00.000Z", endedAt: "2026-12-20T19:21:40.000Z", result: "cleared", time: 1300.5, stage: "The BONExYARD",
     hunters: ["The Warrior"], balls: [{ name: "Hemorrhage", level: 3, damage: 98123 }, { name: "Burn", level: 3, damage: 0 }], passives: [{ name: "Dynamite", level: 3 }] };
   const e = R.fromModEnd(end);
   assert.equal(e.source, "mod"); assert.equal(e.modRunId, "abc-1");
-  assert.equal(e.result, "cleared"); assert.equal(e.time, "21:41"); assert.equal(e.stage, "The BONExYARD");
+  assert.equal(e.result, "cleared"); assert.equal(e.time, "21:40", "seconds are cut, as the game does"); assert.equal(e.stage, "The BONExYARD");
   same(e.balls.map(b => [b.n, b.dmg]), [["Hemorrhage", "98123"], ["Burn", "0"]]);
   assert.ok(R.validateLog(e).ok, "a mod entry is ready to save");
   assert.equal(R.fromModEnd({ ...end, time: 3725 }).time, "1:02:05");

@@ -460,8 +460,7 @@
   "time": 1300.5,
   "baby": {
    "launches": 900,
-   "damage": 41234,
-   "kills": 60
+   "damage": 41234
   },
   "level": 11,
   "kills": 2210,
@@ -472,7 +471,8 @@
     "parts": [],
     "damage": 98123,
     "launches": 1090,
-    "kills": 140
+    "kills": 140,
+    "id": 11
    },
    {
     "name": "Burn",
@@ -480,7 +480,8 @@
     "parts": [],
     "damage": 20456,
     "launches": 227,
-    "kills": 29
+    "kills": 29,
+    "id": 12
    },
    {
     "name": "Iron",
@@ -488,7 +489,8 @@
     "parts": [],
     "damage": 3100,
     "launches": 34,
-    "kills": 4
+    "kills": 4,
+    "id": 13
    }
   ],
   "passives": [
@@ -497,6 +499,26 @@
     "level": 3,
     "parts": [],
     "damage": 6400
+   }
+  ],
+  "merged": [
+   {
+    "id": 1,
+    "into": 11,
+    "name": "Bleed",
+    "level": 3,
+    "parts": [],
+    "damage": 41205,
+    "launches": 48
+   },
+   {
+    "id": 2,
+    "into": 11,
+    "name": "Iron",
+    "level": 3,
+    "parts": [],
+    "damage": 13162,
+    "launches": 18
    }
   ]
  }

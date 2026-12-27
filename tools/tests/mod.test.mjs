@@ -89,9 +89,10 @@ for(const [label, viewport] of [["desktop", { width: 1280, height: 800 }], ["pho
     await until(p, /From the mod/);
     assert.equal(await p.inputValue('[data-dmg="0"]'), "98123");
     await until(p, /Baby balls did 41,234 damage/);
+    await until(p, /Before merging: Bleed 41,205, Iron 13,162/);
     assert.equal(await p.inputValue("#lg-stage"), "The BONExYARD");
     assert.equal(await p.inputValue("#lg-result"), "cleared");
-    assert.equal(await p.inputValue("#lg-time"), "21:41");
+    assert.equal(await p.inputValue("#lg-time"), "21:40");
     // the player changes a number; the Check step says the game wins
     await p.fill('[data-dmg="0"]', "5");
     assert.match(await text(p), /the game's number still wins/);

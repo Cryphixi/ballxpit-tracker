@@ -194,14 +194,25 @@ function make(D, C){
       unknown: [...new Set(unknown)]
     };
   }
-  const clock = sec => { if(sec == null || isNaN(sec)) return ""; sec = Math.round(sec); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60;
+  const clock = sec => { if(sec == null || isNaN(sec)) return ""; sec = Math.floor(sec); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60;
     return (h ? `${h}:${String(m).padStart(2, "0")}` : `${m}`) + `:${String(x).padStart(2, "0")}`; };
+  /* Balls used up by an evolution or fusion, with the damage they did before it. The game lists them under the
+     ball they became: follow "into" up to a ball still held. Ids that repeat can't be trusted, so then nothing is linked. */
+  function mergedFrom(e, balls){
+    const old = e.merged || [], held = e.balls || [], ids = [...held, ...old].map(b => b.id);
+    const sure = ids.every(i => i != null) && new Set(ids).size === ids.length;
+    const top = m => { const seen = new Set(); let at = m; while(sure && at && !seen.has(at.id)){ seen.add(at.id); const i = held.findIndex(b => b.id === at.into); if(i >= 0) return balls[i].n; at = old.find(b => b.id === at.into); } return null; };
+    const names = fromModRun({ balls: old });
+    return { list: old.map((m, i) => ({ n: names.balls[i].n, dmg: m.damage != null ? m.damage : null, into: top(m) })), unknown: names.unknown };
+  }
   function fromModEnd(e){
     const r = fromModRun({ hunters: e.hunters, balls: e.balls, passives: e.passives, stage: e.stage });
+    const old = mergedFrom(e, r.balls);
     return { id: Date.parse(e.endedAt) || Date.now(), modRunId: e.runId, startedAt: e.startedAt || null, endedAt: e.endedAt || new Date().toISOString(),
       hunters: r.chars, stage: r.stage || "", result: e.result === "cleared" ? "cleared" : e.result === "loss" ? "loss" : "", time: clock(e.time),
       balls: r.balls.map((b, i) => ({ n: b.n, dmg: e.balls[i].damage != null ? String(e.balls[i].damage) : "", conf: null })),
-      pas: r.pas, made: [], source: "mod", unknown: r.unknown,
+      pas: r.pas, made: [], source: "mod", unknown: [...new Set([...r.unknown, ...old.unknown])],
+      ...(old.list.length ? { merged: old.list } : {}),       // shown, not learned from: the ball it became is the pick that counts
       ...(e.baby && e.baby.damage != null ? { baby: String(e.baby.damage) } : {}) };   // shown, not learned from: baby balls aren't a pick
   }
 
