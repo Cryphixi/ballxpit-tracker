@@ -201,8 +201,10 @@ select.input { color: var(--text); font-weight: 400; }
 .info-btn::after { content: ""; position: absolute; inset: -8px; } /* 44px hit area */
 .info-btn svg { width: 16px; height: 16px; }
 .detail-row { grid-column: 1 / -1; }
-.path-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (min-width: 520px) { .path-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tiles.path-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* smallest phones: three 44 px buttons still fit inside a card */
+@media (max-width: 374px) { .path-cards > .card { padding-inline: 4px !important; } .path-cards .icon-btn + .icon-btn { margin-left: -2px; } }
+@media (min-width: 520px) { .tiles.path-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .link-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: var(--fs-xs); }
 .link-row a { display: inline-flex; align-items: center; gap: 4px; min-height: var(--touch); }
 

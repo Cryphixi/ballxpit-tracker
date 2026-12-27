@@ -69,7 +69,7 @@ The tests need Node and Chrome or Edge. The mod's server test also needs the .NE
 cd tools
 npm install
 npm test          # game rules, planner, screens, offline, QR code, mod connection
-npm run shots     # every screen at four sizes, checked for layout problems
+npm run shots     # every screen at five sizes, checked for layout problems
 ```
 
 [TESTING.md](TESTING.md) has the checks to do by hand, in the real game and on a real phone.

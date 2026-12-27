@@ -2,7 +2,7 @@
    Shell and data: network first, fall back to cache (so updates arrive when online).
    Sprites: cache first (they never change). Bump VERSION when shell files change.
    Other projects share this origin (github.io), so only caches named bxp-* are ever removed. */
-const VERSION = "bxp-v7";
+const VERSION = "bxp-v8";
 const SHELL = [
   "./", "./index.html", "./app.css", "./manifest.json",
   "./coach.js", "./js/rules.js", "./js/planner.js", "./js/core.js", "./js/qr.js", "./js/mod.js", "./js/view-run.js", "./js/view-plan.js",

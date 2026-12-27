@@ -1,4 +1,4 @@
-// Screenshots every screen at four sizes and checks for sideways scroll, clipped text, small touch targets and console errors.
+// Screenshots every screen at five sizes and checks for sideways scroll, clipped text, small touch targets and console errors.
 // node shots.mjs [--only=name] [--sizes=390x844,...] [--port=8767, to run several at once]  Output: tools/out/shots/*.png and tools/out/shots/report.json
 import { launch } from "./browser.mjs";
 import { serve } from "./serve.mjs";
@@ -6,7 +6,7 @@ import fs from "node:fs";
 const args = Object.fromEntries(process.argv.slice(2).map(a => a.replace(/^--/,"").split("=")));
 import { fileURLToPath } from "node:url";
 const OUT = fileURLToPath(new URL("./out/shots/", import.meta.url)); fs.mkdirSync(OUT, { recursive:true });
-const SIZES = (args.sizes || "390x844,768x1024,1280x800,1920x1080").split(",").map(s => s.split("x").map(Number));
+const SIZES = (args.sizes || "360x740,390x844,768x1024,1280x800,1920x1080").split(",").map(s => s.split("x").map(Number));
 const now = Date.now();
 const RUN = { id: now-1, start: new Date(now-18*60000).toISOString(), chars:["The Warrior","The Shieldbearer"],
   balls:[{n:"Bleed",l:3},{n:"Iron",l:3},{n:"Burn",l:2}], pas:[{n:"Magic Staff",l:1}], offered:["Freeze","Poison","Wind"], made:[], picks:[],
