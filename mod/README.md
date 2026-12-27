@@ -14,6 +14,7 @@ leaves that piece out. It does not crash the game.
 1. Install [BepInEx 6 bleeding-edge for IL2CPP](https://builds.bepinex.dev/projects/bepinex_be) in the game folder,
    and start the game once so BepInEx builds its files. Tested with **6.0.0-be.794** (Windows x64); other builds may not work.
 2. Copy the `BallxPitTracker` folder (the DLL and its `site` folder) into `BALLxPIT/BepInEx/plugins/`.
+   There is no ready-made download yet: see [Build](#build), which makes this folder and can install it for you.
 3. Start the game. The first time, Windows may ask whether the game can use your network. Allow
    **Private networks** if you want to use a phone; skip it if you only use the PC.
 

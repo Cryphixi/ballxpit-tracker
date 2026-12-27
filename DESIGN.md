@@ -1,10 +1,10 @@
 # BALL x PIT Tracker: Run Companion Update
 
-Design notes for the `ui-overhaul-draft` branch. They cover what this update changes and why.
+Design notes for the run companion that replaced the original single-page tracker in December 2026: what changed and why.
 
 - **Author:** Allena Oglivie (Cryphixi)
 - **Live site:** cryphixi.github.io/ballxpit-tracker
-- **Draft location:** `draft/` (the live `index.html` is untouched until this ships)
+- **Where it lives:** the repo root. It was built in `draft/`, so older notes below may use that name
 
 ---
 
@@ -129,7 +129,7 @@ The wiki made interactive: every ball, evolution and passive in organized, check
   - **Effect:** 12 groups covering all 39 status effects in the data.
   - **Element:** build around one base ball.
   - **Just coach me:** no plan.
-- [x] **Route planner** (`draft/coach.js`):
+- [x] **Route planner** (`coach.js`):
   - Expands every target down to its base balls.
   - Shares ingredients across goals and keeps the route within the ball slot budget.
   - Adds the passive evolutions tied to your hunters.
@@ -269,13 +269,19 @@ Sources: ballxpit.wiki.gg (Fusion Reactor, Fusion Mechanics, Balls, Passives, Ex
 
 | File | Purpose |
 |---|---|
-| `data/game-data.js` | Base game data, extracted unchanged from `index.html` |
+| `data/game-data.js` | Base game data, extracted unchanged from the original `index.html` |
 | `data/ballbylon.js` | Risen Ballbylon data, DLC tags, stage list |
-| `draft/index.html` | App shell, credits popup, footer |
-| `draft/app.css` | Pit menu theme, responsive layouts, trees, tiles, reactor screen |
-| `draft/app.js` | UI, run state, level-up scoring (`W` weights), reactor screen, Codex, Log |
-| `draft/coach.js` | Effects catalog, chains, power estimate, team fit, route planner, reactor rules |
-| `draft/fonts/` | Jacquard 12 and Pixelify Sans (OFL) |
+| `index.html` | App shell, footer |
+| `design-system/tokens.css` | Every color, font and spacing value |
+| `app.css` | Pit menu theme, responsive layouts, trees, tiles, reactor screen |
+| `js/core.js`, `js/boot.js`, `js/view-*.js` | Saved data, router and one file per screen |
+| `js/rules.js`, `js/planner.js` | Game rules, and the look-ahead that ranks level-ups. Tested without a browser |
+| `js/mod.js`, `js/qr.js` | Connection to the mod, shared history, QR code for phones |
+| `coach.js` | Effects catalog, chains, power estimate, team fit, route planner, reactor rules |
+| `fonts/` | Jacquard 12 and Pixelify Sans (OFL) |
+| `sw.js`, `manifest.json`, `icons/` | Offline support and installing |
+| `mod/` | The BepInEx mod that reads the run from the game |
+| `tools/` | Tests, screenshots and a stand-in for the mod |
 | `img/` | Real game sprites used for every picture and icon |
 | `docs/design/` | Design process screenshots used in this document |
 
@@ -283,9 +289,9 @@ Sources: ballxpit.wiki.gg (Fusion Reactor, Fusion Mechanics, Balls, Passives, Ex
 
 ## 10. Before shipping
 
-- [ ] Reconnect GitHub so the branch can be pushed, then open a pull request
-- [ ] Try the draft on phone, iPad and laptop
+- [x] Push the branch and open a pull request
+- [ ] Go through `TESTING.md` on a phone and a laptop
 - [ ] Verify Risen Ballbylon entries against ballxpit.wiki.gg and clear the `verify` flags
 - [ ] Add sprites for the new DLC items to `img/` (same naming as `sprite-manifest.txt`)
 - [ ] Settle the open questions in Section 7 with test runs
-- [ ] Move the draft into `index.html` once approved
+- [x] Move the draft into `index.html` once approved
