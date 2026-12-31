@@ -1,0 +1,42 @@
+{
+ "protocol": 1,
+ "runId": "1aa63cc3-1798350323165",
+ "startedAt": "2026-12-27T05:45:23.1657654Z",
+ "endedAt": "2026-12-27T06:01:35.3203607Z",
+ "result": "loss",
+ "time": 972.3,
+ "gameTime": 534.7,
+ "stage": "THE BONExYARD",
+ "hunters": [
+  "The Warrior",
+  "The Itchy Finger"
+ ],
+ "level": 14,
+ "kills": 723,
+ "endless": false,
+ "ngPlus": 0,
+ "balls": [
+  { "id": 9, "name": "Black Hole", "level": 3, "parts": [], "damage": 151913, "launches": 43, "kills": 35 },
+  { "id": 7, "name": "Brood Mother", "level": 3, "parts": [], "damage": 36808, "launches": 65, "kills": 42 },
+  { "id": 10, "name": "Laser (Vertical)", "level": 3, "parts": [ "Vampire Lord" ], "damage": 69977, "launches": 30, "kills": 56 }
+ ],
+ "merged": [
+  { "id": 1, "into": 5, "name": "Burn", "level": 3, "parts": [], "damage": 4924, "launches": 23, "kills": 16 },
+  { "id": 3, "into": 5, "name": "Light", "level": 3, "parts": [], "damage": 4095, "launches": 17, "kills": 9 },
+  { "id": 2, "into": 6, "name": "Vampire", "level": 3, "parts": [], "damage": 12590, "launches": 25, "kills": 19 },
+  { "id": 0, "into": 6, "name": "Bleed", "level": 3, "parts": [], "damage": 13345, "launches": 35, "kills": 28 },
+  { "id": 4, "into": 9, "name": "Time", "level": 3, "parts": [], "damage": 4921, "launches": 22, "kills": 4 },
+  { "id": 5, "into": 9, "name": "Sun", "level": 3, "parts": [], "damage": 70342, "launches": 24, "kills": 68 },
+  { "id": 8, "into": 10, "name": "Laser (Vertical)", "level": 3, "parts": [], "damage": 33557, "launches": 30, "kills": 47 },
+  { "id": 6, "into": 10, "name": "Vampire Lord", "level": 3, "parts": [], "damage": 52217, "launches": 54, "kills": 67 }
+ ],
+ "passives": [
+  { "name": "Hourglass", "level": 3, "parts": [], "damage": 136508 },
+  { "name": "Turret", "level": 3, "parts": [], "damage": 74924 },
+  { "name": "Magic Staff", "level": 2, "parts": [], "damage": 1721 }
+ ],
+ "baby": {
+  "launches": 2923,
+  "damage": 275262
+ }
+}

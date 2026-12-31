@@ -1,0 +1,408 @@
+{
+ "synthetic": true,
+ "note": "Made by hand in the mod's /run and /runs/last format (protocol 1) to test the site. Not captured from the game: BepInEx did not load on the current game version when this was written.",
+ "frames": [
+  {
+   "after": 300,
+   "run": {
+    "protocol": 1,
+    "inRun": true,
+    "runId": "5eed0002-1766259000000",
+    "state": "kPlaying",
+    "hunters": [
+     "The Itchy Finger",
+     "The Shieldbearer"
+    ],
+    "stage": "The SNOWYxSHORES",
+    "difficulty": 0,
+    "ngPlus": 0,
+    "endless": false,
+    "startedAt": "2026-12-20T19:00:00.000Z",
+    "passives": [],
+    "offers": [],
+    "warnings": [],
+    "level": 1,
+    "balls": [
+     {
+      "name": "Burn",
+      "level": 1,
+      "parts": [],
+      "damage": 0,
+      "launches": 0,
+      "kills": 0
+     },
+     {
+      "name": "Iron",
+      "level": 1,
+      "parts": [],
+      "damage": 0,
+      "launches": 0,
+      "kills": 0
+     }
+    ],
+    "time": 30,
+    "kills": 51
+   }
+  },
+  {
+   "after": 1500,
+   "run": {
+    "protocol": 1,
+    "inRun": true,
+    "runId": "5eed0002-1766259000000",
+    "state": "kLevelUp",
+    "hunters": [
+     "The Itchy Finger",
+     "The Shieldbearer"
+    ],
+    "stage": "The SNOWYxSHORES",
+    "difficulty": 0,
+    "ngPlus": 0,
+    "endless": false,
+    "startedAt": "2026-12-20T19:00:00.000Z",
+    "passives": [],
+    "offers": [
+     {
+      "name": "Burn",
+      "kind": "ball",
+      "isNew": false
+     },
+     {
+      "name": "Earthquake",
+      "kind": "ball",
+      "isNew": true
+     },
+     {
+      "name": "Baby Rattle",
+      "kind": "passive",
+      "isNew": true
+     }
+    ],
+    "warnings": [],
+    "screen": "kNormal",
+    "level": 2,
+    "balls": [
+     {
+      "name": "Burn",
+      "level": 1,
+      "parts": [],
+      "damage": 900,
+      "launches": 10,
+      "kills": 1
+     },
+     {
+      "name": "Iron",
+      "level": 1,
+      "parts": [],
+      "damage": 700,
+      "launches": 8,
+      "kills": 1
+     }
+    ],
+    "time": 60,
+    "kills": 102
+   }
+  },
+  {
+   "after": 1500,
+   "run": {
+    "protocol": 1,
+    "inRun": true,
+    "runId": "5eed0002-1766259000000",
+    "state": "kPlaying",
+    "hunters": [
+     "The Itchy Finger",
+     "The Shieldbearer"
+    ],
+    "stage": "The SNOWYxSHORES",
+    "difficulty": 0,
+    "ngPlus": 0,
+    "endless": false,
+    "startedAt": "2026-12-20T19:00:00.000Z",
+    "passives": [],
+    "offers": [],
+    "warnings": [],
+    "level": 6,
+    "balls": [
+     {
+      "name": "Burn",
+      "level": 3,
+      "parts": [],
+      "damage": 11000,
+      "launches": 122,
+      "kills": 16
+     },
+     {
+      "name": "Iron",
+      "level": 3,
+      "parts": [],
+      "damage": 9000,
+      "launches": 100,
+      "kills": 13
+     },
+     {
+      "name": "Earthquake",
+      "level": 2,
+      "parts": [],
+      "damage": 3000,
+      "launches": 33,
+      "kills": 4
+     }
+    ],
+    "time": 90,
+    "kills": 153
+   }
+  },
+  {
+   "after": 1500,
+   "run": {
+    "protocol": 1,
+    "inRun": true,
+    "runId": "5eed0002-1766259000000",
+    "state": "kPlaying",
+    "hunters": [
+     "The Itchy Finger",
+     "The Shieldbearer"
+    ],
+    "stage": "The SNOWYxSHORES",
+    "difficulty": 0,
+    "ngPlus": 0,
+    "endless": false,
+    "startedAt": "2026-12-20T19:00:00.000Z",
+    "passives": [],
+    "offers": [],
+    "warnings": [],
+    "level": 7,
+    "balls": [
+     {
+      "name": "Bomb",
+      "level": 1,
+      "parts": [],
+      "damage": 0,
+      "launches": 0,
+      "kills": 0
+     },
+     {
+      "name": "Earthquake",
+      "level": 3,
+      "parts": [],
+      "damage": 5200,
+      "launches": 58,
+      "kills": 7
+     }
+    ],
+    "time": 120,
+    "kills": 204
+   }
+  },
+  {
+   "after": 1500,
+   "run": {
+    "protocol": 1,
+    "inRun": true,
+    "runId": "5eed0002-1766259000000",
+    "state": "kPlaying",
+    "hunters": [
+     "The Itchy Finger",
+     "The Shieldbearer"
+    ],
+    "stage": "The SNOWYxSHORES",
+    "difficulty": 0,
+    "ngPlus": 0,
+    "endless": false,
+    "startedAt": "2026-12-20T19:00:00.000Z",
+    "passives": [],
+    "offers": [],
+    "warnings": [],
+    "level": 8,
+    "balls": [
+     {
+      "name": "Bomb",
+      "level": 2,
+      "parts": [],
+      "damage": 8000,
+      "launches": 89,
+      "kills": 11
+     },
+     {
+      "name": "Earthquake",
+      "level": 3,
+      "parts": [],
+      "damage": 7000,
+      "launches": 78,
+      "kills": 10
+     },
+     {
+      "name": "Bleed",
+      "level": 3,
+      "parts": [],
+      "damage": 6000,
+      "launches": 67,
+      "kills": 9
+     },
+     {
+      "name": "Wind",
+      "level": 3,
+      "parts": [],
+      "damage": 4000,
+      "launches": 44,
+      "kills": 6
+     }
+    ],
+    "time": 150,
+    "kills": 255
+   }
+  },
+  {
+   "after": 1500,
+   "run": {
+    "protocol": 1,
+    "inRun": true,
+    "runId": "5eed0002-1766259000000",
+    "state": "kPlaying",
+    "hunters": [
+     "The Itchy Finger",
+     "The Shieldbearer"
+    ],
+    "stage": "The SNOWYxSHORES",
+    "difficulty": 0,
+    "ngPlus": 0,
+    "endless": false,
+    "startedAt": "2026-12-20T19:00:00.000Z",
+    "passives": [],
+    "offers": [],
+    "warnings": [],
+    "level": 9,
+    "balls": [
+     {
+      "name": "Bomb",
+      "level": 3,
+      "parts": [],
+      "damage": 21000,
+      "launches": 233,
+      "kills": 30
+     },
+     {
+      "name": "Earthquake",
+      "level": 3,
+      "parts": [],
+      "damage": 9000,
+      "launches": 100,
+      "kills": 13
+     },
+     {
+      "name": "Bleed",
+      "level": 3,
+      "parts": [
+       "Wind"
+      ],
+      "damage": 7000,
+      "launches": 78,
+      "kills": 10
+     }
+    ],
+    "time": 180,
+    "kills": 306
+   }
+  },
+  {
+   "after": 1500,
+   "run": {
+    "protocol": 1,
+    "inRun": true,
+    "runId": "5eed0002-1766259000000",
+    "state": "kGameOver",
+    "hunters": [
+     "The Itchy Finger",
+     "The Shieldbearer"
+    ],
+    "stage": "The SNOWYxSHORES",
+    "difficulty": 0,
+    "ngPlus": 0,
+    "endless": false,
+    "startedAt": "2026-12-20T19:00:00.000Z",
+    "passives": [],
+    "offers": [],
+    "warnings": [],
+    "level": 10,
+    "cleared": false,
+    "balls": [
+     {
+      "name": "Bomb",
+      "level": 3,
+      "parts": [],
+      "damage": 40210,
+      "launches": 447,
+      "kills": 57
+     },
+     {
+      "name": "Earthquake",
+      "level": 3,
+      "parts": [],
+      "damage": 12045,
+      "launches": 134,
+      "kills": 17
+     },
+     {
+      "name": "Bleed",
+      "level": 3,
+      "parts": [
+       "Wind"
+      ],
+      "damage": 9050,
+      "launches": 101,
+      "kills": 13
+     }
+    ],
+    "time": 210,
+    "kills": 357
+   }
+  }
+ ],
+ "end": {
+  "protocol": 1,
+  "runId": "5eed0002-1766259000000",
+  "startedAt": "2026-12-20T19:00:00.000Z",
+  "endedAt": "2026-12-20T19:21:40.000Z",
+  "hunters": [
+   "The Itchy Finger",
+   "The Shieldbearer"
+  ],
+  "stage": "The SNOWYxSHORES",
+  "endless": false,
+  "ngPlus": 0,
+  "result": "loss",
+  "time": 1105.2,
+  "level": 10,
+  "kills": 1710,
+  "balls": [
+   {
+    "name": "Bomb",
+    "level": 3,
+    "parts": [],
+    "damage": 40210,
+    "launches": 447,
+    "kills": 57
+   },
+   {
+    "name": "Earthquake",
+    "level": 3,
+    "parts": [],
+    "damage": 12045,
+    "launches": 134,
+    "kills": 17
+   },
+   {
+    "name": "Bleed",
+    "level": 3,
+    "parts": [
+     "Wind"
+    ],
+    "damage": 9050,
+    "launches": 101,
+    "kills": 13
+   }
+  ],
+  "passives": []
+ }
+}
